@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft, VideoOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { mapDisplayName } from '@/components/saved-replays/formatters';
 import { MatchStatsPanel } from './MatchStatsPanel';
 import { DownloadStatus } from './DownloadStatus';

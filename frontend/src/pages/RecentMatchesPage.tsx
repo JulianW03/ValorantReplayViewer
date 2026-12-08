@@ -4,7 +4,7 @@ import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRecentMatches } from '@/lib/queries';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { GRID_COLS, MatchRow } from '@/components/recent-matches/MatchRow';
 
 export function RecentMatchesPage() {

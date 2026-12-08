@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useSetupStorage, useStorageStatus, useTeardownStorage } from '@/lib/queries'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { formatBytes } from './formatters'
 
 export function StorageCard() {

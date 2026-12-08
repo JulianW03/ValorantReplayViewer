@@ -3,7 +3,7 @@ import { GithubIcon } from '@/components/icons/GithubIcon'
 import { useRelativeTime } from '@/hooks/useRelativeTime'
 import type { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { useAppVersion, useUpdateStatus } from '@/lib/queries'
 import { UnknownStatusReason, type UpdateStatus, UpdateStatusIndicator } from '@vrv/shared'
 

@@ -17,7 +17,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { GameStatusPanel } from '@/components/GameStatusPanel';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { ShutdownButton } from '@/components/ShutdownButton';
 import { Separator } from '@/components/ui/separator.tsx';
 import { SimpleLogo } from '@/components/icons/SimpleLogo';

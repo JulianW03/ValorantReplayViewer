@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { queryKeys, useStorageStatus, useStoredMatches } from '@/lib/queries';
 import { useQueryClient } from '@tanstack/react-query';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { StorageCard } from '@/components/saved-replays/StorageCard';
 import { UploadReplayDialog } from '@/components/saved-replays/UploadReplayDialog';
 import { ReplayEntry, type ReplayRowButton, ReplayRowButtons } from '@/components/saved-replays/ReplayEntry.tsx';

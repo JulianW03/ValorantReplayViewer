@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { cn } from '@/lib/utils.ts';
+import { cn } from 'cn';
 import SlantedDisplay, { FacingDirections } from '@/components/advancedDetails/SlantedDisplay.tsx';
 import AgentDisplayComponent from '@/components/advancedDetails/AgentDisplayComponent.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card.tsx';
