@@ -12,7 +12,7 @@ import type { ProductSessionDTO } from '@vrv/shared';
 import type { PlayerAliasDTO } from '@vrv/shared';
 import type { PlayerUuidDTO } from '@vrv/shared';
 import type { MinimalVersionInfo } from '@vrv/shared';
-import type { SocialPresence } from '@vrv/shared';
+import type { SocialPresenceProductId, SocialPresenceRegistryDTO, ValorantPresenceDTO } from '@vrv/shared';
 import type { UpdateStatus } from '@vrv/shared';
 
 export type EventType =
@@ -70,7 +70,7 @@ interface AppState {
     sessionRegistry: Record<string, ProductSessionDTO> | null;
 
     currentGameLoopState: string | null;
-    socialPresenceRegistry: Record<string, SocialPresence> | null;
+    socialPresenceRegistry: SocialPresenceRegistryDTO | null;
     updateStatus: UpdateStatus | null;
 
     setWsConnected: (connected: boolean) => void;
@@ -95,7 +95,7 @@ interface AppState {
     setCurrentShippingVersion: (version: string | null) => void;
 
     setCurrentGameLoopState: (state: string | null) => void;
-    setSocialPresenceRegistry: (registry: Record<string, SocialPresence> | null) => void;
+    setSocialPresenceRegistry: (registry: SocialPresenceRegistryDTO | null) => void;
     setUpdateStatus: (status: UpdateStatus | null) => void;
 
     /**
@@ -179,7 +179,7 @@ export const useAppStore = create<AppState>((set) => {
     const setCurrentGameLoopState = (state: string | null) =>
         set({ currentGameLoopState: state });
 
-    const setSocialPresenceRegistry = (registry: Record<string, SocialPresence> | null) =>
+    const setSocialPresenceRegistry = (registry: SocialPresenceRegistryDTO | null) =>
         set({ socialPresenceRegistry: registry });
 
     const setUpdateStatus = (status: UpdateStatus | null) =>
@@ -189,7 +189,7 @@ export const useAppStore = create<AppState>((set) => {
      * Upserts or removes a single product's presence entry.
      * Passing `null` removes the entry from the map.
      */
-    const setSocialPresence = (productId: string, presence: SocialPresence | null) =>
+    const setSocialPresence = (productId: SocialPresenceProductId, presence: ValorantPresenceDTO | null) =>
         set((s) => {
             if (presence === null) {
                 const prev = s.socialPresenceRegistry;
@@ -266,13 +266,13 @@ export const useAppStore = create<AppState>((set) => {
             SocialPresenceManager: (event) => {
                 switch (event.type) {
                     case 'StateUpdated': {
-                        const registry = event.payload.value as Record<string, SocialPresence> | null;
+                        const registry = event.payload.value as SocialPresenceRegistryDTO | null;
                         setSocialPresenceRegistry(registry);
                         break;
                     }
                     case 'KeyValueUpdated': {
-                        const productId = event.payload.key as string;
-                        const presence = event.payload.value as SocialPresence | null;
+                        const productId = event.payload.key as SocialPresenceProductId;
+                        const presence = event.payload.value as ValorantPresenceDTO | null;
                         setSocialPresence(productId, presence);
                         break;
                     }

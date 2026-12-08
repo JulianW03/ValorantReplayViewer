@@ -1,118 +1,79 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConsoleLogger, Logger, LoggerService } from '@nestjs/common';
 import { SimpleEventBus } from '@/core/events/SimpleEventBus';
 import { SocialPresenceManager } from '@/modules/SocialPresence/SocialPresenceManager';
 import { SocialPresenceSessionV1 } from '../../../gen';
 
-function presence(product: string, region: string, productData?: unknown): SocialPresenceSessionV1 {
-    return { product, region, detailedState: 'away', productData } as SocialPresenceSessionV1;
-}
+const valorantPresence: SocialPresenceSessionV1 = {
+    product: 'valorant',
+    productData: {
+        partyPresenceData: { partyOwnerMatchScoreAllyTeam: 7, partyOwnerMatchScoreEnemyTeam: 4 },
+    },
+};
+
+const legacyFlatPresence = {
+    product: 'valorant',
+    region: 'eu1',
+    productData: { partyOwnerMatchScoreAllyTeam: 3, partyOwnerMatchScoreEnemyTeam: 5 },
+} as SocialPresenceSessionV1;
 
 describe('SocialPresenceManager', () => {
     let manager: SocialPresenceManager;
-
     let publish: ReturnType<typeof vi.fn>;
+    let warnings: string[];
 
     beforeEach(() => {
+        warnings = [];
+        const captureLogger: LoggerService = {
+            log: () => undefined,
+            error: () => undefined,
+            warn: (message: unknown) => {
+                warnings.push(String(message));
+            },
+        };
+        Logger.overrideLogger(captureLogger);
+
         publish = vi.fn();
-        const bus = { publish } as unknown as SimpleEventBus;
-        manager = new SocialPresenceManager(bus);
+        manager = new SocialPresenceManager({ publish } as unknown as SimpleEventBus);
     });
 
-    it('exposes the mapped presence view keyed by product', () => {
-        manager.updateValue({
-            valorant: presence('valorant', 'eu'),
-            lion: presence('lion', 'na'),
-        });
-
-        expect(manager.getView()).toEqual({
-            valorant: { product: 'valorant', region: 'eu' },
-            lion: { product: 'lion', region: 'na' },
-        });
-        expect(manager.getKeyView('valorant')).toEqual({ product: 'valorant', region: 'eu' });
-        expect(manager.getKeyView('league_of_legends')).toBeNull();
+    afterEach(() => {
+        Logger.overrideLogger(new ConsoleLogger());
     });
 
-    it('replaces the whole state on updateValue, dropping absent products', () => {
-        manager.updateValue({
-            valorant: presence('valorant', 'eu'),
-            lion: presence('lion', 'na'),
-        });
+    it('maps a Riot Valorant presence to its match score', () => {
+        manager.updateValue({ valorant: valorantPresence });
 
-        manager.updateValue({ valorant: presence('valorant', 'ap') });
-
-        expect(manager.getView()).toEqual({ valorant: { product: 'valorant', region: 'ap' } });
-        expect(manager.getKeyView('lion')).toBeNull();
+        expect(manager.getView()).toEqual({ valorant: { score: { ally: 7, enemy: 4 } } });
+        expect(warnings).toEqual([]);
     });
 
-    it('keeps the previously good presence when a session fails validation, applying the valid keys in the same batch', () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    it('maps a Valorant presence without product data to no score', () => {
         manager.updateValue({
-            valorant: presence('valorant', 'eu'),
-            lion: presence('lion', 'na'),
+            valorant: { ...valorantPresence, productData: null } as unknown as SocialPresenceSessionV1,
         });
 
-        manager.updateValue({
-            valorant: { product: 'valorant', region: 123 } as unknown as SocialPresenceSessionV1,
-            lion: presence('lion', 'ap'),
-        });
+        expect(manager.getKeyView('valorant')).toEqual({ score: null });
+        expect(warnings).toEqual([]);
+    });
 
-        expect(manager.getKeyView('valorant')).toEqual({ product: 'valorant', region: 'eu' });
-        expect(manager.getKeyView('lion')).toEqual({ product: 'lion', region: 'ap' });
+    it('logs a warning and keeps the last good presence when Riot sends an unexpected shape', () => {
+        manager.updateValue({ valorant: valorantPresence });
 
+        manager.updateValue({ valorant: legacyFlatPresence });
+
+        expect(manager.getKeyView('valorant')).toEqual({ score: { ally: 7, enemy: 4 } });
         const lastPayload = publish.mock.calls.at(-1)?.[0]?.payload?.value;
-        expect(lastPayload).toMatchObject({ valorant: { product: 'valorant', region: 'eu' } });
+        expect(lastPayload).toEqual({ valorant: { score: { ally: 7, enemy: 4 } } });
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0]).toContain('partyPresenceData');
     });
 
     it('clears the state on deleteState', () => {
-        manager.updateValue({ valorant: presence('valorant', 'eu') });
+        manager.updateValue({ valorant: valorantPresence });
 
         manager.deleteState();
 
         expect(manager.getView()).toBeNull();
-    });
-
-    it('strips unknown fields from valorant productData down to the known shape', () => {
-        manager.updateValue({
-            valorant: presence('valorant', 'eu', {
-                partyOwnerMatchScoreAllyTeam: 7,
-                partyOwnerMatchScoreEnemyTeam: 4,
-                someFutureRiotField: 'unrecognized',
-            }),
-        });
-
-        expect(manager.getKeyView('valorant')).toEqual({
-            product: 'valorant',
-            region: 'eu',
-            productData: { partyOwnerMatchScoreAllyTeam: 7, partyOwnerMatchScoreEnemyTeam: 4 },
-        });
-    });
-
-    it('leaves productData untouched for products other than valorant', () => {
-        manager.updateValue({
-            lion: presence('lion', 'na', { anything: 'goes', nested: { too: true } }),
-        });
-
-        expect(manager.getKeyView('lion')).toEqual({
-            product: 'lion',
-            region: 'na',
-            productData: { anything: 'goes', nested: { too: true } },
-        });
-    });
-
-    it('rejects a valorant presence whose productData has the wrong shape, keeping the previous good value', () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-        manager.updateValue({
-            valorant: presence('valorant', 'eu', { partyOwnerMatchScoreAllyTeam: 7 }),
-        });
-
-        manager.updateValue({
-            valorant: presence('valorant', 'na', { partyOwnerMatchScoreAllyTeam: 'not-a-number' }),
-        });
-
-        expect(manager.getKeyView('valorant')).toEqual({
-            product: 'valorant',
-            region: 'eu',
-            productData: { partyOwnerMatchScoreAllyTeam: 7 },
-        });
     });
 });

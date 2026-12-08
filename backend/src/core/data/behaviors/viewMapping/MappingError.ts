@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 export class MappingError extends Error {
     constructor(message: string, options?: ErrorOptions) {
         super(message, options);
@@ -17,7 +19,8 @@ export function safeMap<From, To>(
         return mappingFn(from);
     } catch (e) {
         if (e instanceof MappingError) {
-            console.warn(`[${context}] mapping rejected: ${e.message}`, e.cause);
+            const details = e.cause === undefined ? [] : [e.cause];
+            new Logger(context).warn(`mapping rejected: ${e.message}`, ...details);
             return MAPPING_FAILED;
         }
         throw e;

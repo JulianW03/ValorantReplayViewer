@@ -1,5 +1,4 @@
 import { useGameLoopState, useProductSession, useSocialPresenceRegistry } from '@/lib/queries.ts';
-import type { SocialPresence } from '@vrv/shared';
 
 const STATE_META = {
     MENUS: { label: 'Menus' },
@@ -9,17 +8,6 @@ const STATE_META = {
 } as const;
 
 type GameLoopState = keyof typeof STATE_META;
-
-function valorantScore(presence: SocialPresence | undefined) {
-    if (!presence || presence.product !== 'valorant') return null;
-    const d = presence.productData as
-        | { partyOwnerMatchScoreAllyTeam?: number | null; partyOwnerMatchScoreEnemyTeam?: number | null }
-        | undefined;
-    const ally = d?.partyOwnerMatchScoreAllyTeam;
-    const enemy = d?.partyOwnerMatchScoreEnemyTeam;
-    if (ally == null || enemy == null) return null;
-    return { ally, enemy };
-}
 
 export function GameStatusPanel() {
     const gameLoopState = useGameLoopState() as GameLoopState | undefined;
@@ -31,7 +19,7 @@ export function GameStatusPanel() {
     const meta = STATE_META[gameLoopState] ?? {
         label: 'Unknown'
     };
-    const score = gameLoopState === 'INGAME' ? valorantScore(socialPresenceRegistry?.valorant) : null;
+    const score = gameLoopState === 'INGAME' ? socialPresenceRegistry?.valorant?.score ?? null : null;
     const sub = score ? `${score.ally} – ${score.enemy}` : gameLoopState === 'INGAME' ? 'Round starting' : null;
 
     return (

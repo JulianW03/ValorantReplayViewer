@@ -668,8 +668,8 @@ export function useGameLoopState() {
 }
 
 /**
- * Social presence for every known Riot product (Valorant, League, TFT, ...)
- * that currently has one, keyed by product id.
+ * Social presence keyed by product id, for the products the backend maps
+ * (currently only Valorant) that currently have one.
  */
 export function useSocialPresenceRegistry() {
     const registry = useAppStore((s) => s.socialPresenceRegistry);
