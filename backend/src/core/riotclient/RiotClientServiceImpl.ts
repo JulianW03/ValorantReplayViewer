@@ -113,7 +113,7 @@ export class RiotClientServiceImpl implements RiotClientService {
 
         let axiosReponse: AxiosResponse<AppInfo, any>;
         try {
-            axiosReponse = await coreSdkApi.riotclientV1AppInfoGet();
+            axiosReponse = await coreSdkApi.getRiotclientV1AppInfo();
         } catch (e) {
             if (e.response) {
                 if (e.response.status === HttpStatus.NOT_FOUND.valueOf()) {

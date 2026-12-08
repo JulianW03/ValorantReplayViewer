@@ -45,7 +45,7 @@ export class SocialPresenceRCUAdapter extends RCUDataAdapter<SocialPresenceManag
 
     protected async handleConnected(): Promise<void> {
         const api = this.rcService.getCachedApi(PluginSocialApi);
-        const resp = await api.socialV1PresencesMultigameGet();
+        const resp = await api.getSocialV1PresencesMultigame();
         if (!resp || resp.status !== HttpStatus.OK) {
             this.logger.warn(
                 'Failed to fetch initial multigame presence data on RCU connection',
