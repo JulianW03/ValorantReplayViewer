@@ -12,7 +12,7 @@ import type { ReplayMetadataV2, RiotMatchMetadata, UserMetadata } from '@vrv/sha
 import type { MinimalVersionInfo } from '@vrv/shared';
 import type { StorageStatusDTO } from '@vrv/shared';
 import type { ReplayImportRequest } from '@vrv/shared';
-import type { SocialPresence } from '@vrv/shared';
+import type { SocialPresenceRegistryDTO } from '@vrv/shared';
 import type { UpdateStatus } from '@vrv/shared';
 import type { AppVersion } from '@vrv/shared';
 import type {
@@ -300,7 +300,7 @@ export const api = {
         getState: () => requestText('/caching/valorant-loop-session/state'),
     },
     socialPresence: {
-        getAll: () => request<Record<string, SocialPresence> | null>('/caching/valorant/multigame-presences'),
+        getAll: () => request<SocialPresenceRegistryDTO | null>('/caching/valorant/multigame-presences'),
     },
     updateCheck: {
         getStatus: () => request<UpdateStatus>('/plugins/update-check/status'),

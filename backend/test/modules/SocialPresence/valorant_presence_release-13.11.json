@@ -1,0 +1,107 @@
+{
+    "activity": {
+        "actors": [],
+        "actorsKeys": [],
+        "location": "",
+        "locationKey": "social_location_/Game/Maps/Ascent/Ascent",
+        "mode": "",
+        "modeKey": "social_mode_custom",
+        "progress": {
+            "type": "CUSTOM",
+            "value": "7 - 4"
+        },
+        "spectate": ""
+    },
+    "crossPlayPermissions": {
+        "hasPartyCrossPlayEnabled": true,
+        "hasPlayerCrossPlayEnabled": true,
+        "isInParty": false,
+        "partyMemberPlatforms": []
+    },
+    "detailedState": "",
+    "discordUserData": null,
+    "party": {
+        "actions": [],
+        "crossPlay": false,
+        "currentSize": 1,
+        "id": "rprn:party:valorant:00000000-0000-0000-0000-000000000000",
+        "join": "",
+        "maxSize": 12,
+        "platforms": [
+            "windows"
+        ]
+    },
+    "patchline": "live",
+    "platform": "",
+    "player": {
+        "crossPlay": true,
+        "profileBanner": "",
+        "profileIcon": "",
+        "show": "BUSY",
+        "state": "",
+        "stateKey": "INGAME"
+    },
+    "product": "valorant",
+    "productData": {
+        "isIdle": false,
+        "isValid": true,
+        "matchPresenceData": {
+            "gameScoreType": "Points",
+            "matchMap": "/Game/Maps/Ascent/Ascent",
+            "provisioningFlow": "CustomGame",
+            "queueId": "",
+            "sessionLoopState": "INGAME"
+        },
+        "partyPresenceData": {
+            "customGameName": "",
+            "customGameTeam": "TeamOne",
+            "isPartyCrossPlayEnabled": false,
+            "isPartyOwner": true,
+            "isPlayerCrossPlayEnabled": false,
+            "maxPartySize": 12,
+            "partyAccessibility": "CLOSED",
+            "partyClientVersion": "release-13.11-shipping-8-6022148",
+            "partyId": "00000000-0000-0000-0000-000000000000",
+            "partyLFM": false,
+            "partyOwnerMatchMap": "/Game/Maps/Ascent/Ascent",
+            "partyOwnerMatchScoreAllyTeam": 7,
+            "partyOwnerMatchScoreEnemyTeam": 4,
+            "partyOwnerProvisioningFlow": "CustomGame",
+            "partyOwnerSessionLoopState": "INGAME",
+            "partyPrecisePlatformTypes": 1,
+            "partySize": 1,
+            "partyState": "CUSTOM_GAME_SETUP",
+            "partyVersion": 1796695887094,
+            "queueEntryTime": "0001.01.01-00.00.00",
+            "rosterId": "",
+            "tournamentId": ""
+        },
+        "playerPresenceData": {
+            "accountLevel": 1,
+            "competitiveTier": 0,
+            "leaderboardPosition": 0,
+            "platformOverride": "PC",
+            "playerCardAuraLevelId": "",
+            "playerCardAuraTypeId": "",
+            "playerCardId": "",
+            "playerTitleId": "",
+            "tempValueAA": 0
+        },
+        "premierPresenceData": {
+            "division": 0,
+            "plating": 0,
+            "rosterId": "",
+            "rosterName": "",
+            "rosterTag": "",
+            "rosterType": "NONE",
+            "score": 0,
+            "showAura": false,
+            "showPlating": false,
+            "showTag": false
+        }
+    },
+    "productFolderName": "",
+    "productPresenceName": "",
+    "region": "eu1",
+    "statusMessage": ""
+}

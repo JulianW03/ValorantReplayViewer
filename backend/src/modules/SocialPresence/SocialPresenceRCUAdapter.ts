@@ -7,7 +7,8 @@ import { ForwardedMessage, TrieRCUMessageDispatcher } from '@/core/riotclient/me
 import { AnyPathPattern, parsePatternString } from '@/core/riotclient/messaging/path/PatternParser';
 import { RCUDataAdapter } from '@/core/data/adapters/RCUDataAdapter';
 import { PluginSocialApi, SocialMultigamePresences, SocialPresenceSessionV1 } from '../../../gen';
-import { SocialPresenceManager, MultigamePresence } from '@/modules/SocialPresence/SocialPresenceManager';
+import { SocialPresenceManager } from '@/modules/SocialPresence/SocialPresenceManager';
+import { SocialPresenceProductIdSchema } from '@vrv/shared';
 
 @Injectable()
 export class SocialPresenceRCUAdapter extends RCUDataAdapter<SocialPresenceManager> {
@@ -86,11 +87,12 @@ export class SocialPresenceRCUAdapter extends RCUDataAdapter<SocialPresenceManag
 
     private static toPresenceRecord(
         presences: SocialPresenceSessionV1[] | undefined,
-    ): Record<MultigamePresence.ProductId, SocialPresenceSessionV1> {
-        const record = {} as Record<MultigamePresence.ProductId, SocialPresenceSessionV1>;
+    ): Record<string, SocialPresenceSessionV1> {
+        const record: Record<string, SocialPresenceSessionV1> = {};
         for (const presence of presences ?? []) {
-            if (!presence.product) continue;
-            record[presence.product] = presence;
+            const productId = SocialPresenceProductIdSchema.safeParse(presence.product);
+            if (!productId.success) continue;
+            record[productId.data] = presence;
         }
         return record;
     }
