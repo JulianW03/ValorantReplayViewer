@@ -17,6 +17,7 @@ import type { UpdateStatus } from '@vrv/shared';
 import type { AppVersion } from '@vrv/shared';
 import type {
     AutoArchiveSettings,
+    DownloadPartsRequest,
     DownloadStatesResponse,
     ReplayListResponse,
     UserMetadataPatch,
@@ -238,10 +239,18 @@ export const api = {
         },
     },
     remote: {
-        triggerDownload: (matchId: string) =>
-            request(`/plugins/replay/remote/matches/recent/${matchId}/download`, { method: 'POST' }),
-        retryDownload: (matchId: string) =>
-            request(`/plugins/replay/remote/matches/recent/${matchId}/download/retry`, { method: 'POST' }),
+        triggerDownload: (matchId: string, parts?: DownloadPartsRequest['parts']) =>
+            request(`/plugins/replay/remote/matches/recent/${matchId}/download`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ parts } satisfies DownloadPartsRequest),
+            }),
+        retryDownload: (matchId: string, parts?: DownloadPartsRequest['parts']) =>
+            request(`/plugins/replay/remote/matches/recent/${matchId}/download/retry`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ parts } satisfies DownloadPartsRequest),
+            }),
         getDownloadState: (matchId: string) =>
             request<DownloadStateDTO | null>(
                 `/plugins/replay/remote/matches/recent/${matchId}/download/state`,

@@ -144,12 +144,18 @@ export class ReplayManager implements OnModuleInit {
         return this.db.matchExists(matchId);
     }
 
-    async triggerDownload(matchId: string, importFlowId: ImportFlowId, retry = false): Promise<void> {
+    async triggerDownload(
+        matchId: string,
+        importFlowId: ImportFlowId,
+        retry = false,
+        parts: readonly MatchPart[] = MATCH_PARTS,
+    ): Promise<void> {
         assertValidMatchId(matchId);
         const stored = await this.getStoredParts(matchId);
-        const wanted = MATCH_PARTS.filter((part) => !stored?.[part]);
+        const requested = MATCH_PARTS.filter((part) => parts.includes(part));
+        const wanted = requested.filter((part) => !stored?.[part]);
         if (wanted.length === 0) {
-            await this.publishStoredState(matchId);
+            await this.settleParts(matchId, requested, []);
             return;
         }
 

@@ -1,4 +1,5 @@
 import {
+    Body,
     NotFoundException,
     Controller,
     Get,
@@ -9,19 +10,25 @@ import {
     Post,
     UseGuards,
 } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiBody, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { createZodDto, ZodValidationPipe } from 'nestjs-zod';
 import { ReplayManager } from '@/modules/Valorant/ValorantReplays/storage/ReplayManager';
 import { ProductSessionGuard, RequiredProduct } from '@/modules/ProductSessionModule/ProductSessionGuard';
 import {
+    type DownloadPartsRequest,
+    DownloadPartsRequestSchema,
     type DownloadStateDTO,
     DownloadStateDTOSchema,
     ImportFlowIdSchema,
     type MatchIdParam,
     MatchIdParamSchema,
+    type MatchPart,
 } from '@vrv/shared';
 
 class DownloadStateModel extends createZodDto(DownloadStateDTOSchema) {
+}
+
+class DownloadPartsRequestModel extends createZodDto(DownloadPartsRequestSchema) {
 }
 
 @RequiredProduct('valorant')
@@ -40,24 +47,32 @@ export class ReplayRemoteController {
     @Post('matches/recent/:matchId/download')
     @ApiOperation({
         summary: 'Trigger replay download',
-        description: 'Starts downloading replay data for a given match.',
+        description: 'Starts downloading the given parts of a match, or every part when none are given.',
     })
     @HttpCode(HttpStatus.ACCEPTED)
+    @ApiBody({ type: DownloadPartsRequestModel, required: false })
     @ApiAcceptedResponse({
         description: 'Download triggered.',
     })
-    triggerDownload(@Param(new ZodValidationPipe(MatchIdParamSchema)) { matchId }: MatchIdParam): void {
-        this.startDownload(matchId, false);
+    triggerDownload(
+        @Param(new ZodValidationPipe(MatchIdParamSchema)) { matchId }: MatchIdParam,
+        @Body(new ZodValidationPipe(DownloadPartsRequestSchema)) { parts }: DownloadPartsRequest,
+    ): void {
+        this.startDownload(matchId, false, parts);
     }
 
     @Post('matches/recent/:matchId/download/retry')
     @ApiOperation({
         summary: 'Retry replay download',
-        description: 'Retries a failed replay download for a given match.',
+        description: 'Retries the given failed parts of a match, or every part when none are given.',
     })
     @HttpCode(HttpStatus.ACCEPTED)
-    retryDownload(@Param(new ZodValidationPipe(MatchIdParamSchema)) { matchId }: MatchIdParam): void {
-        this.startDownload(matchId, true);
+    @ApiBody({ type: DownloadPartsRequestModel, required: false })
+    retryDownload(
+        @Param(new ZodValidationPipe(MatchIdParamSchema)) { matchId }: MatchIdParam,
+        @Body(new ZodValidationPipe(DownloadPartsRequestSchema)) { parts }: DownloadPartsRequest,
+    ): void {
+        this.startDownload(matchId, true, parts);
     }
 
     @Get('matches/recent/:matchId/download/state')
@@ -77,9 +92,11 @@ export class ReplayRemoteController {
         return entryView;
     }
 
-    private startDownload(matchId: string, retry: boolean): void {
-        this.replayManager.triggerDownload(matchId, ImportFlowIdSchema.enum.MANUAL_DOWNLOAD, retry).catch((e) => {
-            this.logger.warn(`Download of match ${matchId} did not complete`, e);
-        });
+    private startDownload(matchId: string, retry: boolean, parts: readonly MatchPart[] | undefined): void {
+        this.replayManager
+            .triggerDownload(matchId, ImportFlowIdSchema.enum.MANUAL_DOWNLOAD, retry, parts)
+            .catch((e) => {
+                this.logger.warn(`Download of match ${matchId} did not complete`, e);
+            });
     }
 }

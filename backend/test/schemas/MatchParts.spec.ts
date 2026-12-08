@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableParts, downloadableParts, isComplete, PartDownloadState } from '@vrv/shared';
+import { availableParts, downloadableParts, isTracked, PartDownloadState } from '@vrv/shared';
 
 const { MISSING, DOWNLOADING, STORED, FAILED } = PartDownloadState;
 const withReplay = availableParts({ isReplayRecorded: true });
@@ -16,10 +16,15 @@ describe('match parts', () => {
         expect(downloadableParts({ stats: MISSING, replay: DOWNLOADING }, withReplay)).toEqual(['stats']);
     });
 
-    it('treats a match as complete once every available part is stored', () => {
-        expect(isComplete({ stats: STORED, replay: MISSING }, withReplay)).toBe(false);
-        expect(isComplete({ stats: STORED, replay: MISSING }, withoutReplay)).toBe(true);
-        expect(isComplete({ stats: STORED, replay: STORED }, withReplay)).toBe(true);
-        expect(isComplete(undefined, withoutReplay)).toBe(false);
+    it('tracks a match once any available part is stored, failed or downloading', () => {
+        expect(isTracked(undefined, withReplay)).toBe(false);
+        expect(isTracked({ stats: MISSING, replay: MISSING }, withReplay)).toBe(false);
+        expect(isTracked({ stats: STORED, replay: MISSING }, withReplay)).toBe(true);
+        expect(isTracked({ stats: MISSING, replay: FAILED }, withReplay)).toBe(true);
+        expect(isTracked({ stats: DOWNLOADING, replay: MISSING }, withReplay)).toBe(true);
+    });
+
+    it('ignores the state of a part the match does not have', () => {
+        expect(isTracked({ stats: MISSING, replay: FAILED }, withoutReplay)).toBe(false);
     });
 });
