@@ -4,7 +4,12 @@ import { SimpleEventBus } from '@/core/events/SimpleEventBus';
 import { SocialPresenceManager } from '@/modules/SocialPresence/SocialPresenceManager';
 import { SocialPresenceSessionV1 } from '../../../gen';
 
-const capturedPresence: SocialPresenceSessionV1 = require('./valorant_presence_release-13.11.json');
+const valorantPresence: SocialPresenceSessionV1 = {
+    product: 'valorant',
+    productData: {
+        partyPresenceData: { partyOwnerMatchScoreAllyTeam: 7, partyOwnerMatchScoreEnemyTeam: 4 },
+    },
+};
 
 const legacyFlatPresence = {
     product: 'valorant',
@@ -37,7 +42,7 @@ describe('SocialPresenceManager', () => {
     });
 
     it('maps a Riot Valorant presence to its match score', () => {
-        manager.updateValue({ valorant: capturedPresence });
+        manager.updateValue({ valorant: valorantPresence });
 
         expect(manager.getView()).toEqual({ valorant: { score: { ally: 7, enemy: 4 } } });
         expect(warnings).toEqual([]);
@@ -45,7 +50,7 @@ describe('SocialPresenceManager', () => {
 
     it('maps a Valorant presence without product data to no score', () => {
         manager.updateValue({
-            valorant: { ...capturedPresence, productData: null } as unknown as SocialPresenceSessionV1,
+            valorant: { ...valorantPresence, productData: null } as unknown as SocialPresenceSessionV1,
         });
 
         expect(manager.getKeyView('valorant')).toEqual({ score: null });
@@ -53,7 +58,7 @@ describe('SocialPresenceManager', () => {
     });
 
     it('logs a warning and keeps the last good presence when Riot sends an unexpected shape', () => {
-        manager.updateValue({ valorant: capturedPresence });
+        manager.updateValue({ valorant: valorantPresence });
 
         manager.updateValue({ valorant: legacyFlatPresence });
 
@@ -65,7 +70,7 @@ describe('SocialPresenceManager', () => {
     });
 
     it('clears the state on deleteState', () => {
-        manager.updateValue({ valorant: capturedPresence });
+        manager.updateValue({ valorant: valorantPresence });
 
         manager.deleteState();
 
