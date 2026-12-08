@@ -1,7 +1,7 @@
 import { CheckCircle2, Clock, Download, Info, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { queryKeys, useCancelInject, useInjectStatus } from '@/lib/queries';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { type InjectState, InjectStates } from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
 import InjectMatchInfoTab from '@/components/saved-replays/InjectMatchInfoTab.tsx';

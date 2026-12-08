@@ -44,7 +44,7 @@ export class AccountPuuidRCUAdapter extends RCUDataAdapter<AccountPuuidManager> 
 
     protected async handleConnected() {
         const api = this.rcService.getCachedApi(PluginEntitlementsApi);
-        const resp = await api.entitlementsV1TokenGet().catch((e) => {
+        const resp = await api.getEntitlementsV1Token().catch((e) => {
             this.logger.warn(
                 'Failed to fetch entitlement token',
                 e.response?.data || e,

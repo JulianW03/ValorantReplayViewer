@@ -280,6 +280,55 @@ describe('ReplayManager', () => {
         });
     });
 
+    describe('downloads of chosen parts', () => {
+        it('stores only the requested part and adds the rest on a later full download', async () => {
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, false, ['stats']);
+
+            const statsOnly = unwrap(await manager.getReplay(MATCH_ID));
+            expect(statsOnly.riotMatchMetadata).toEqual(downloadedMetadata().riotMatchMetadata);
+            expect(statsOnly.replayFileMetadata).toBeNull();
+            expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: STORED, replay: MISSING } });
+
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD);
+
+            expect(unwrap(await manager.getReplay(MATCH_ID)).replayFileMetadata?.fileSizeBytes).toBe(replayBytes.length);
+            expect(manager.getKeyView(MATCH_ID)).toEqual(FULLY_STORED);
+        });
+
+        it('retries only the requested part of a match whose details could not be fetched', async () => {
+            fetchMatchMetadata.mockRejectedValueOnce(new Error('network down'));
+            await expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow('network down');
+            expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: FAILED, replay: FAILED } });
+
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, true, ['stats']);
+
+            expect(unwrap(await manager.getReplay(MATCH_ID)).replayFileMetadata).toBeNull();
+            expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: STORED, replay: FAILED } });
+        });
+
+        it('retries a failed replay on its own only when asked to retry', async () => {
+            fetchReplayFile.mockRejectedValueOnce(new Error('replay not ready'));
+            await expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow('replay not ready');
+
+            await expect(
+                manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, false, ['replay']),
+            ).rejects.toThrow(IllegalDownloadStateError);
+            expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: STORED, replay: FAILED } });
+
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, true, ['replay']);
+            expect(manager.getKeyView(MATCH_ID)).toEqual(FULLY_STORED);
+        });
+
+        it('keeps the state of other parts when the requested part is already stored', async () => {
+            fetchReplayFile.mockRejectedValueOnce(new Error('replay not ready'));
+            await expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow('replay not ready');
+
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, false, ['stats']);
+
+            expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: STORED, replay: FAILED } });
+        });
+    });
+
     it('rejects importing a duplicate unless override is requested', async () => {
         await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD);
         const request = {

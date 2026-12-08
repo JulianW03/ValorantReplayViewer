@@ -8,7 +8,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog.tsx';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { type ReplayFileType, ReplayFileTypeSchema } from '@vrv/shared';
 import { PackageUploadForm } from '@/components/saved-replays/upload/PackageUploadForm.tsx';
 import { RawReplayUploadForm } from '@/components/saved-replays/upload/RawReplayUploadForm.tsx';

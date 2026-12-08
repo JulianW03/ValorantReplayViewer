@@ -4,7 +4,7 @@ import type {
     MinimalMatchTeam,
 } from '@/components/match-details/MatchDetailsPanel.tsx';
 import { formatDate, formatDuration } from '@/components/saved-replays/formatters.ts';
-import { cn } from '@/lib/utils.ts';
+import { cn } from 'cn';
 import { useAgentRegistry } from '@/lib/queries.ts';
 
 

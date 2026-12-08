@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useDeleteMatch, useUpdateUserMetadata, useUserMetadata } from '@/lib/queries';
 import { API_BASE, ApiError } from '@/lib/api';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { useRelativeTime } from '@/hooks/useRelativeTime';
 import { mapDisplayName, truncateId } from './formatters';
 import { useAppStore } from '@/store/useAppStore';

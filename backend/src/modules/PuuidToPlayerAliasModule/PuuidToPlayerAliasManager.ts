@@ -35,7 +35,7 @@ export class PuuidToPlayerAliasManager extends AsyncMapDataBehavior<
         const pluginApi = this.riotClientService.getCachedApi(PluginPlayerAccountApi);
 
         const batchPromise = pluginApi
-            .playerAccountLookupV2NamesetsForPuuidsPost(
+            .postPlayerAccountLookupV2NamesetsForPuuids(
                 { puuids },
                 { timeout: maxTimeoutMs },
             )

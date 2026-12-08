@@ -60,7 +60,7 @@ export class ProductSessionRCUAdapter extends RCUDataAdapter<ProductSessionManag
 
     protected async handleConnected(): Promise<void> {
         const api = this.rcService.getCachedApi(PluginProductSessionApi);
-        const resp = await api.productSessionV1SessionsGet();
+        const resp = await api.getProductSessionV1Sessions();
         if (!resp || resp.status !== HttpStatus.OK) {
             this.logger.warn(
                 'Failed to fetch initial product session data on RCU connection',

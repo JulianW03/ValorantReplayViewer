@@ -57,7 +57,7 @@ export class AccountNameAndTagLineRCUAdapter extends RCUDataAdapter<AccountNameA
         this.logger.log('Handle connected for AccountNameAndTagLineManager');
         const api = this.rcService.getCachedApi(PluginPlayerAccountApi)
         const resp = await api
-            .playerAccountAliasesV1DisplayNameGet()
+            .getPlayerAccountAliasesV1DisplayName()
             .catch((e) => {
                 this.logger.warn(
                     'Failed to fetch initial account name and tag line',

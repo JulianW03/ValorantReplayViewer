@@ -32,18 +32,13 @@ export function downloadableParts(states: MatchPartStates | undefined, available
     });
 }
 
-export function storedParts(states: MatchPartStates | undefined): MatchPart[] {
-    return MATCH_PARTS.filter((part) => states?.[part] === PartDownloadState.STORED);
-}
-
-export function failedParts(states: MatchPartStates | undefined): MatchPart[] {
-    return MATCH_PARTS.filter((part) => states?.[part] === PartDownloadState.FAILED);
-}
-
 export function isAnyDownloading(states: MatchPartStates | undefined): boolean {
     return MATCH_PARTS.some((part) => states?.[part] === PartDownloadState.DOWNLOADING);
 }
 
-export function isComplete(states: MatchPartStates | undefined, available: MatchParts): boolean {
-    return MATCH_PARTS.every((part) => !available[part] || states?.[part] === PartDownloadState.STORED);
+export function isTracked(states: MatchPartStates | undefined, available: MatchParts): boolean {
+    return MATCH_PARTS.some((part) => {
+        const state = states?.[part];
+        return available[part] && state !== undefined && state !== PartDownloadState.MISSING;
+    });
 }

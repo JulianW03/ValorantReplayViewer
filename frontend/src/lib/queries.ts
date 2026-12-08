@@ -6,12 +6,11 @@ import type { GUID } from '@vrv/shared';
 import {
     availableParts,
     downloadableParts,
+    type DownloadPartsRequest,
     type DownloadStateDTO,
-    failedParts,
     isAnyDownloading,
-    isComplete,
+    isTracked,
     type RiotMatchInfo,
-    storedParts,
 } from '@vrv/shared';
 import type { MapAssetDTO } from '@vrv/shared';
 import type { AgentAssetDTO } from '@vrv/shared';
@@ -301,43 +300,45 @@ export function useDownloadState(matchId: string): DownloadStateDTO | undefined 
 }
 
 /**
- * Match-level flags derived from the per-part states of `useDownloadState`. Parts the match cannot have, such as an
- * unrecorded replay, never count as missing.
+ * The per-part states of `useDownloadState`, together with which parts the match has. Parts the match cannot have,
+ * such as an unrecorded replay, never count as missing.
  */
-export function useDownloadStateFlags(matchId: string, matchInfo: Pick<RiotMatchInfo, 'isReplayRecorded'>) {
+export function useMatchPartStates(matchId: string, matchInfo: Pick<RiotMatchInfo, 'isReplayRecorded'>) {
     const parts = useDownloadState(matchId)?.parts;
     const available = availableParts(matchInfo);
-    const missingParts = downloadableParts(parts, available);
 
     return {
         parts,
-        missingParts,
-        canDownload: missingParts.length > 0,
+        available,
+        missingParts: downloadableParts(parts, available),
+        isTracked: isTracked(parts, available),
         isDownloading: isAnyDownloading(parts),
-        isFailed: failedParts(parts).length > 0,
-        isComplete: isComplete(parts, available),
-        isPartial: storedParts(parts).length > 0 && missingParts.length > 0,
     } as const;
 }
 
+interface DownloadPartsVariables {
+    matchId: string;
+    parts?: DownloadPartsRequest['parts'];
+}
+
 /**
- * Triggers a download for a match.
+ * Triggers a download of the given parts of a match, or of every part when none are given.
  * The store is updated exclusively via the WebSocket `KeyValueUpdated` event
  * that the backend emits when the state transitions to `DOWNLOADING`.
  */
 export function useTriggerDownload() {
     return useMutation({
-        mutationFn: (matchId: string) => api.remote.triggerDownload(matchId),
+        mutationFn: ({ matchId, parts }: DownloadPartsVariables) => api.remote.triggerDownload(matchId, parts),
     });
 }
 
 /**
- * Retries a failed download. Identical shape to `useTriggerDownload` —
+ * Retries failed parts. Identical shape to `useTriggerDownload` —
  * kept separate so call sites can distinguish intent.
  */
 export function useRetryDownload() {
     return useMutation({
-        mutationFn: (matchId: string) => api.remote.retryDownload(matchId),
+        mutationFn: ({ matchId, parts }: DownloadPartsVariables) => api.remote.retryDownload(matchId, parts),
     });
 }
 

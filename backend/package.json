@@ -8,7 +8,7 @@
   "scripts": {
     "build:shared": "pnpm --filter @vrv/shared build",
     "build": "pnpm run build:shared && nest build",
-    "generate": "openapi-generator-cli generate -g typescript-axios -i openapi/riot-client-openapi.json -o gen/ --global-property apiDocs=false,modelDocs=false",
+    "generate": "openapi-generator-cli generate -g typescript-axios -i https://rcspec.prod.julianw03.dev/api/v1/versions/latest/riot-client-openapi.json -o gen/ --global-property apiDocs=false,modelDocs=false",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "pnpm run build:shared && cross-env NODE_ENV=development nest start",
     "start:dev": "pnpm run build:shared && nest start --watch",

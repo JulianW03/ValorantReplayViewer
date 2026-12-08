@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { truncateId } from './formatters';
 import { type ReplayRowButton, ReplayRowButtons } from './ReplayEntry';
 import type { ReplayMetadataV2 } from '@vrv/shared';

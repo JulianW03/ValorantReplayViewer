@@ -3,7 +3,7 @@ import { AlertCircle, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog.tsx';
 import { Checkbox } from '@/components/ui/checkbox.tsx';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { useUploadReplay } from '@/lib/queries';
 import type { ReplayImportRequest } from '@vrv/shared';
 

@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, Info, Loader2, RotateCcw, Save, X } from 'lu
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import {
     useConfigOverrides,
     useDeleteConfigOverrides,
