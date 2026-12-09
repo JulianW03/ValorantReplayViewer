@@ -165,8 +165,8 @@ describe('ReplayAutoArchiveManager', () => {
         startAutoArchive(autoArchiveConfig());
     });
 
-    afterEach(() => {
-        autoArchive.onModuleDestroy();
+    afterEach(async () => {
+        await autoArchive.onModuleDestroy();
         vi.useRealTimers();
         sqlite.close();
         fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -197,7 +197,7 @@ describe('ReplayAutoArchiveManager', () => {
         );
 
         it('after waiting the configured initial delay', async () => {
-            autoArchive.onModuleDestroy();
+            await autoArchive.onModuleDestroy();
             startAutoArchive(autoArchiveConfig(300));
             configure({ stats: ALL, replays: ALL });
 
@@ -434,7 +434,7 @@ describe('ReplayAutoArchiveManager', () => {
             await expectSaved(MATCH_ID, { stats: true, replay: false });
             await waitForScheduledRetry();
 
-            autoArchive.onModuleDestroy();
+            await autoArchive.onModuleDestroy();
             await letPendingWorkFinish();
 
             await expectSaved(MATCH_ID, { stats: true, replay: false });
@@ -479,6 +479,23 @@ describe('ReplayAutoArchiveManager', () => {
 
             expect(replays.matchRegistered(MATCH_ID)).toBe(false);
             expect(progress.map(({ value }) => value)).toEqual([{ state: 'SAVING' }, null]);
+        });
+    });
+
+    describe('on shutdown', () => {
+        it('stops a running download and resolves only once it has settled', async () => {
+            configure({ stats: ALL, replays: ALL });
+            fetchReplayFile.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+
+            endMatch(MATCH_ID);
+            await vi.waitFor(() => expect(partsOf(MATCH_ID)).toEqual({
+                stats: PartDownloadState.STORED,
+                replay: PartDownloadState.DOWNLOADING,
+            }));
+            await autoArchive.onModuleDestroy();
+
+            expect(partsOf(MATCH_ID)).toEqual({ stats: PartDownloadState.STORED, replay: PartDownloadState.MISSING });
+            expect(progress.map(({ value }) => value)).toEqual([{ state: 'SAVING' }]);
         });
     });
 

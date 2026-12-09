@@ -1,5 +1,6 @@
 import { IObjectDataManager } from '@/core/data/interfaces/IObjectDataManager';
 import { SimpleObjectDataManager } from '@/core/data/SimpleObjectDataManager';
+import { TaskScope } from '@/core/concurrency/TaskScope';
 
 export interface MarkerEvent {
 }
@@ -26,7 +27,8 @@ export class StateMachine<S extends MarkerState<S, E, D>, E extends MarkerEvent,
 
     private readonly queue: E[] = [];
     private draining = false;
-    private entry: AbortController | null = null;
+    private readonly scope = new TaskScope();
+    private entry: TaskScope | null = null;
 
     constructor(
         private readonly initialState: S,
@@ -41,6 +43,7 @@ export class StateMachine<S extends MarkerState<S, E, D>, E extends MarkerEvent,
     }
 
     private dispatch(event: E): void {
+        if (this.scope.isCancelled) return;
         this.queue.push(event);
         if (!this.draining) this.drain();
     }
@@ -58,11 +61,19 @@ export class StateMachine<S extends MarkerState<S, E, D>, E extends MarkerEvent,
     }
 
     reset(): void {
-        this.entry?.abort();
+        this.entry?.cancel();
         this.entry = null;
         this.queue.length = 0;
         this.current = this.initialState;
         this.inner.updateValue(this.initialState);
+    }
+
+    /**
+     * Cancels the work of the current state and resolves once it has settled. Events dispatched afterwards are ignored.
+     */
+    async close(): Promise<void> {
+        this.queue.length = 0;
+        await this.scope.close();
     }
 
     private drain(): void {
@@ -73,15 +84,18 @@ export class StateMachine<S extends MarkerState<S, E, D>, E extends MarkerEvent,
                 const next = this.current.transitionOn(event);
                 if (!next || next === this.current) continue;
 
-                this.entry?.abort();
-                const entry = new AbortController();
+                this.entry?.cancel();
+                const entry = this.scope.child();
                 this.entry = entry;
 
                 this.current = next;
                 this.inner.updateValue(next);
 
-                void Promise.resolve(next.onEnter?.(this.contextFor(entry.signal)))
-                    .catch((error) => this.onEnterFailed(next, error));
+                void entry
+                    .launch(async (signal) => next.onEnter?.(this.contextFor(signal)))
+                    .catch((error) => {
+                        if (!entry.isCancelled) this.onEnterFailed(next, error);
+                    });
             }
         } finally {
             this.draining = false;

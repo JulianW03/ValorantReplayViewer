@@ -27,6 +27,20 @@ describe('TaskScope', () => {
         await expect(second).rejects.toThrow('shutting down');
     });
 
+    it('waits on close for the tasks launched in child scopes too', async () => {
+        const parent = new TaskScope();
+        let childTaskSettled = false;
+        void parent.child().child().launch(async (signal) => {
+            await untilAborted(signal).catch(() => undefined);
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            childTaskSettled = true;
+        });
+
+        await parent.close();
+
+        expect(childTaskSettled).toBe(true);
+    });
+
     it('cancels child scopes with their parent, but not the parent or siblings with a child', async () => {
         const parent = new TaskScope();
         const canceledChild = parent.child();

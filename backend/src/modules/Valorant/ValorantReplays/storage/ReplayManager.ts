@@ -209,7 +209,7 @@ export class ReplayManager implements OnModuleInit, OnModuleDestroy {
         await download.done.catch(() => undefined);
     }
 
-    async archiveMatch(metadata: FetchedMatchMetadata, wanted: MatchParts): Promise<void> {
+    async archiveMatch(metadata: FetchedMatchMetadata, wanted: MatchParts, signal?: AbortSignal): Promise<void> {
         const matchId = metadata.uuid;
         assertValidMatchId(matchId);
 
@@ -221,7 +221,7 @@ export class ReplayManager implements OnModuleInit, OnModuleDestroy {
             throw new IllegalDownloadStateError(`Match ${matchId} is already downloading`);
         }
 
-        await this.downloadParts(matchId, missing, async () => metadata, ImportFlowIdSchema.enum.AUTO_ARCHIVE);
+        await this.downloadParts(matchId, missing, async () => metadata, ImportFlowIdSchema.enum.AUTO_ARCHIVE, signal);
     }
 
     async findMissingParts(metadata: FetchedMatchMetadata, wanted: MatchParts): Promise<MatchParts> {

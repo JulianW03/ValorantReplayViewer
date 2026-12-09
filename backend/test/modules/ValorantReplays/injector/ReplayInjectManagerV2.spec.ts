@@ -197,11 +197,33 @@ describe('ReplayInjectManagerV2', () => {
     });
 
     describe('onModuleDestroy', () => {
-        it('unsubscribes from gameflow state updates', () => {
+        it('unsubscribes from gameflow state updates', async () => {
 
-            manager.onModuleDestroy();
+            await manager.onModuleDestroy();
 
             expect(unsubscribe).toHaveBeenCalled();
+        });
+
+        it('waits for a running restore of the placeholder file instead of cutting it off', async () => {
+            let finishRestore!: () => void;
+            io.restoreReplayFile.mockReturnValue(new Promise<void>((resolve) => finishRestore = resolve));
+            await manager.startInject('match-1');
+            await vi.waitFor(() => expect(manager.getView()?.state).toBe(InjectState.AWAITING_REPLAY_START));
+            gameLoopHandler({ payload: { value: 'REPLAY' } });
+            await vi.waitFor(() => expect(manager.getView()?.state).toBe(InjectState.INJECTED));
+            gameLoopHandler({ payload: { value: 'MENUS' } });
+            await vi.waitFor(() => expect(io.restoreReplayFile).toHaveBeenCalledWith('placeholder-1'));
+
+            let destroyed = false;
+            const destroying = manager.onModuleDestroy().then(() => {
+                destroyed = true;
+            });
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(destroyed).toBe(false);
+
+            finishRestore();
+            await destroying;
+            expect(destroyed).toBe(true);
         });
     });
 
