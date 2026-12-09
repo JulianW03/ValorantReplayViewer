@@ -243,12 +243,13 @@ export class RiotValorantAPIManager implements OnModuleInit, OnModuleDestroy, Va
             return data.History;
         },
 
-        getDetails: async (matchId) => {
+        getDetails: async (matchId, signal) => {
             const { version } = this.getDeploymentContext();
             const url = this.createUrl(ValorantServiceUrl.MATCH_DETAILS, `match-details/v1/matches/${matchId}`);
 
             const response = await fetch(url, {
                 headers: this.getAuthHeaders(version),
+                signal,
             });
             if (!response.ok) {
                 throw new Error(
@@ -286,12 +287,13 @@ export class RiotValorantAPIManager implements OnModuleInit, OnModuleDestroy, Va
     };
 
     readonly replays: ReplayApiSpec = {
-        getSummary: async (matchId) => {
+        getSummary: async (matchId, signal) => {
             const { version } = this.getDeploymentContext();
             const url = this.createUrl(ValorantServiceUrl.GAME_AGNOSTIC_MATCH_HISTORY, `match-history-query/v3/product/valorant/matchId/${matchId}/infoType/summary`);
 
             const response = await fetch(url, {
                 headers: this.getAuthHeaders(version),
+                signal,
             });
             if (!response.ok) {
                 throw new Error(
@@ -302,12 +304,13 @@ export class RiotValorantAPIManager implements OnModuleInit, OnModuleDestroy, Va
             return await ReplaySummarySchema.parseAsync(await response.json());
         },
 
-        downloadFile: async (matchId) => {
+        downloadFile: async (matchId, signal) => {
             const { version } = this.getDeploymentContext();
             const url = this.createUrl(ValorantServiceUrl.GAME_AGNOSTIC_MATCH_HISTORY, `match-history-query/v3/product/valorant/matchId/${matchId}/infoType/replay`);
 
             const response = await fetch(url, {
                 headers: this.getAuthHeaders(version),
+                signal,
             });
             if (!response.ok) {
                 throw new Error(

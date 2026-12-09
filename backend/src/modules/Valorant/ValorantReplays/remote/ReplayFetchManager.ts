@@ -31,25 +31,26 @@ export class ReplayFetchManager {
     ) {
     }
 
-    public async fetchMatchMetadata(matchId: string): Promise<FetchedMatchMetadata> {
-        return this.toMetadata(await this.apiClient.matches.getDetails(matchId));
+    public async fetchMatchMetadata(matchId: string, signal?: AbortSignal): Promise<FetchedMatchMetadata> {
+        return this.toMetadata(await this.apiClient.matches.getDetails(matchId, signal), signal);
     }
 
-    public async fetchReplayFile(matchId: string): Promise<Buffer> {
-        return (await this.getReplayData(matchId)).buffer;
+    public async fetchReplayFile(matchId: string, signal?: AbortSignal): Promise<Buffer> {
+        return (await this.getReplayData(matchId, signal)).buffer;
     }
 
-    private async toMetadata(matchDetails: RiotMatchApiResponseDTO): Promise<FetchedMatchMetadata> {
+    private async toMetadata(matchDetails: RiotMatchApiResponseDTO, signal?: AbortSignal): Promise<FetchedMatchMetadata> {
         const puuidResolver = await this.getPuuidResolverMap(matchDetails);
+        signal?.throwIfAborted();
         const currentId = this.tokenManager.getView()?.subject;
 
         return buildMetadata(matchDetails, puuidResolver, currentId);
     }
 
-    private async getReplayData(matchId: string): Promise<ReplayData> {
+    private async getReplayData(matchId: string, signal?: AbortSignal): Promise<ReplayData> {
         const [replayBuffer, replaySummary] = await Promise.all([
-            this.apiClient.replays.downloadFile(matchId),
-            this.apiClient.replays.getSummary(matchId),
+            this.apiClient.replays.downloadFile(matchId, signal),
+            this.apiClient.replays.getSummary(matchId, signal),
         ]);
 
         const hash = createHash('sha256')

@@ -24,6 +24,7 @@ import { ValorantGameSessionManager } from '@/modules/Valorant/ValorantGameSessi
 import { ReplayFetchManager } from '@/modules/Valorant/ValorantReplays/remote/ReplayFetchManager';
 import { ReplayDBService } from '@/modules/Valorant/ValorantReplays/storage/db/ReplayDBService';
 import { ReplayManager } from '@/modules/Valorant/ValorantReplays/storage/ReplayManager';
+import { DownloadCanceledError } from '@/modules/Valorant/ValorantReplays/storage/ReplayStorageErrors';
 import { type AppConfig, InjectConfig } from '@/config/configLoader';
 
 const SETTINGS_KEY = 'auto-archive-settings';
@@ -118,6 +119,11 @@ export class ReplayAutoArchiveManager
             if (this.isStopped) {
                 return;
             }
+            if (e instanceof DownloadCanceledError) {
+                this.logger.debug(`Auto-archive of match ${matchId} was canceled.`);
+                await this.announceCanceled(matchId);
+                return;
+            }
 
             const delay = this.retryDelaysMs[attempt];
             if (delay === undefined) {
@@ -166,6 +172,15 @@ export class ReplayAutoArchiveManager
         const stored = await this.replayManager.getStoredParts(matchId);
         if (stored) {
             this.progress.updateKeyValue(matchId, { state: SAVED, stored });
+        }
+    }
+
+    private async announceCanceled(matchId: GUID): Promise<void> {
+        const stored = await this.replayManager.getStoredParts(matchId);
+        if (stored?.stats || stored?.replay) {
+            this.progress.updateKeyValue(matchId, { state: SAVED, stored });
+        } else {
+            this.progress.deleteKey(matchId);
         }
     }
 

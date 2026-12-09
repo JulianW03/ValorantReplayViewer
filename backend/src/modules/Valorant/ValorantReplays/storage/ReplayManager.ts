@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
@@ -30,6 +30,7 @@ import {
     UserMetadataPatch,
 } from '@vrv/shared';
 import { SimpleEventBus } from '@/core/events/SimpleEventBus';
+import { type ScopedTask, TaskScope } from '@/core/concurrency/TaskScope';
 import { IMapDataManager } from '@/core/data/interfaces/IMapDataManager';
 import { SimpleMapDataManager } from '@/core/data/SimpleMapDataManager';
 import { EmittingMapDataBehavior } from '@/core/data/behaviors/emission/EmittingMapDataBehavior';
@@ -54,6 +55,7 @@ import { forType } from '@/modules/Valorant/ValorantReplays/storage/import/Handl
 import { defaultReplayName } from '@/modules/Valorant/ValorantReplays/storage/import/ImportHandler';
 import { assertValidMatchId, ReplayFileStore } from '@/modules/Valorant/ValorantReplays/storage/ReplayFileStore';
 import {
+    DownloadCanceledError,
     IllegalDownloadStateError,
     InvalidMatchIdError,
     InvalidReplayArchiveError,
@@ -77,11 +79,18 @@ type ImportReplayError =
     | InvalidReplayArchiveError
     | InvalidMatchIdError;
 
+interface DownloadJob {
+    job: TaskScope;
+    done: Promise<void>;
+}
+
 @Injectable()
-export class ReplayManager implements OnModuleInit {
+export class ReplayManager implements OnModuleInit, OnModuleDestroy {
     protected readonly logger = new Logger(this.constructor.name);
     protected readonly downloadStates: IMapDataManager<string, MatchPartStates, DownloadStateDTO>;
     private readonly files: ReplayFileStore;
+    private readonly downloadScope = new TaskScope();
+    private readonly downloads = new Map<string, DownloadJob>();
 
     constructor(
         protected readonly db: ReplayDBService,
@@ -113,6 +122,10 @@ export class ReplayManager implements OnModuleInit {
                 ])),
             );
         }
+    }
+
+    async onModuleDestroy(): Promise<void> {
+        await this.downloadScope.close();
     }
 
     getKeyView(matchId: string): DownloadStateDTO | null {
@@ -149,6 +162,7 @@ export class ReplayManager implements OnModuleInit {
         importFlowId: ImportFlowId,
         retry = false,
         parts: readonly MatchPart[] = MATCH_PARTS,
+        signal?: AbortSignal,
     ): Promise<void> {
         assertValidMatchId(matchId);
         const stored = await this.getStoredParts(matchId);
@@ -171,13 +185,28 @@ export class ReplayManager implements OnModuleInit {
             await this.downloadParts(
                 matchId,
                 wanted,
-                () => this.fetchManager.fetchMatchMetadata(matchId),
+                (jobSignal) => this.fetchManager.fetchMatchMetadata(matchId, jobSignal),
                 importFlowId,
+                signal,
             );
         } catch (e) {
-            this.logger.error(`Download of match ${matchId} failed`, e);
+            if (!(e instanceof DownloadCanceledError)) {
+                this.logger.error(`Download of match ${matchId} failed`, e);
+            }
             throw e;
         }
+    }
+
+    /**
+     * Resolves once the canceled download has settled its part states, so callers observe the final state.
+     */
+    async cancelDownload(matchId: string): Promise<void> {
+        const download = this.downloads.get(matchId);
+        if (!download) {
+            return;
+        }
+        download.job.cancel(new DownloadCanceledError(matchId));
+        await download.done.catch(() => undefined);
     }
 
     async archiveMatch(metadata: FetchedMatchMetadata, wanted: MatchParts): Promise<void> {
@@ -202,35 +231,70 @@ export class ReplayManager implements OnModuleInit {
         return partsWhere((part) => wanted[part] && available[part] && !stored?.[part]);
     }
 
+    private downloadParts(
+        matchId: string,
+        candidates: MatchPart[],
+        resolveMetadata: ScopedTask<FetchedMatchMetadata>,
+        importFlowId: ImportFlowId,
+        signal?: AbortSignal,
+    ): Promise<void> {
+        const job = signal ? this.downloadScope.child(signal) : this.downloadScope.child();
+        const done = this.downloadScope.launch(
+            () => this.runDownloadJob(job, matchId, candidates, resolveMetadata, importFlowId),
+        );
+        this.downloads.set(matchId, { job, done });
+
+        const forget = () => {
+            if (this.downloads.get(matchId)?.done === done) {
+                this.downloads.delete(matchId);
+            }
+        };
+        done.then(forget, forget);
+        return done;
+    }
+
     /**
      * Parts are stored in `MATCH_PARTS` order, so the stats land before the replay download starts and a replay that
      * fails to download cannot lose them.
+     *
+     * Writes do not observe the signal: a cancel that arrives while a part is being written lets that part finish
+     * instead of leaving a half-written file behind. It only stops the fetches and the parts not started yet.
      */
-    private async downloadParts(
+    private async runDownloadJob(
+        job: TaskScope,
         matchId: string,
         candidates: MatchPart[],
-        resolveMetadata: () => Promise<FetchedMatchMetadata>,
+        resolveMetadata: ScopedTask<FetchedMatchMetadata>,
         importFlowId: ImportFlowId,
     ): Promise<void> {
         this.setPartStates(matchId, candidates, PartDownloadState.DOWNLOADING);
 
         let needed = candidates;
         try {
-            const metadata = await resolveMetadata();
+            const metadata = await job.launch(resolveMetadata);
             const wanted = partsWhere((part) => candidates.includes(part));
             needed = selectedParts(await this.findMissingParts(metadata, wanted));
             for (const part of needed) {
-                await this.addFilesToMatch(metadata, importFlowId, () => this.partWriters[part](metadata));
+                await job.launch((signal) =>
+                    this.addFilesToMatch(metadata, importFlowId, () => this.partWriters[part](metadata, signal)),
+                );
                 this.setPartStates(matchId, [part], PartDownloadState.STORED);
             }
             await this.settleParts(matchId, candidates, []);
         } catch (e) {
+            if (job.isCancelled) {
+                await this.settleParts(matchId, candidates, []);
+                throw new DownloadCanceledError(matchId);
+            }
             await this.settleParts(matchId, candidates, needed);
             throw e;
         }
     }
 
-    private readonly partWriters: Record<MatchPart, (metadata: FetchedMatchMetadata) => Promise<StoredFileRecords>> = {
+    private readonly partWriters: Record<
+        MatchPart,
+        (metadata: FetchedMatchMetadata, signal: AbortSignal) => Promise<StoredFileRecords>
+    > = {
         stats: async (metadata) => ({
             metadata: await this.files.write(
                 metadata.uuid,
@@ -238,8 +302,8 @@ export class ReplayManager implements OnModuleInit {
                 Buffer.from(JSON.stringify(metadata.riotMatchMetadata), 'utf-8'),
             ),
         }),
-        replay: async (metadata) => {
-            const replayBuffer = await this.fetchManager.fetchReplayFile(metadata.uuid);
+        replay: async (metadata, signal) => {
+            const replayBuffer = await this.fetchManager.fetchReplayFile(metadata.uuid, signal);
             return { replay: await this.files.write(metadata.uuid, `${metadata.uuid}.vrf`, replayBuffer) };
         },
     };

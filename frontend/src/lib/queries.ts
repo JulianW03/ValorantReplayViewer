@@ -342,6 +342,12 @@ export function useRetryDownload() {
     });
 }
 
+export function useCancelDownload() {
+    return useMutation({
+        mutationFn: (matchId: string) => api.remote.cancelDownload(matchId),
+    });
+}
+
 // ---- Match stats ----
 
 /**

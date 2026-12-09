@@ -53,6 +53,10 @@ interface MatchOptions {
     provisioningFlowID?: string;
 }
 
+function untilAborted(signal: AbortSignal): Promise<never> {
+    return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+}
+
 function matchMetadata(matchId: string, options: MatchOptions = {}): FetchedMatchMetadata {
     const details = RiotMatchApiResponseDTOSchema.parse(exampleMatch);
     return {
@@ -434,6 +438,47 @@ describe('ReplayAutoArchiveManager', () => {
             await letPendingWorkFinish();
 
             await expectSaved(MATCH_ID, { stats: true, replay: false });
+        });
+    });
+
+    describe('when the user cancels the download', () => {
+        const replayInFlight = { stats: PartDownloadState.STORED, replay: PartDownloadState.DOWNLOADING };
+
+        const cancelOnceReplayIsInFlight = async () => {
+            await vi.waitFor(() => expect(partsOf(MATCH_ID)).toMatchObject({ replay: PartDownloadState.DOWNLOADING }));
+            await replays.cancelDownload(MATCH_ID);
+            fetchReplayFile.mockResolvedValue(replayBytes);
+            await vi.advanceTimersByTimeAsync(Math.max(...RETRY_DELAYS_MS));
+            await new Promise<void>((resolve) => setImmediate(resolve));
+        };
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            fetchReplayFile.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+        });
+
+        it('does not retry it and announces what was kept', async () => {
+            configure({ stats: ALL, replays: ALL });
+
+            endMatch(MATCH_ID);
+            await vi.waitFor(() => expect(partsOf(MATCH_ID)).toEqual(replayInFlight));
+            await cancelOnceReplayIsInFlight();
+
+            await expectSaved(MATCH_ID, { stats: true, replay: false });
+            expect(progress.map(({ value }) => value)).toEqual([
+                { state: 'SAVING' },
+                { state: 'SAVED', stored: { stats: true, replay: false } },
+            ]);
+        });
+
+        it('withdraws the announcement when nothing was kept', async () => {
+            configure({ stats: NONE, replays: ALL });
+
+            endMatch(MATCH_ID);
+            await cancelOnceReplayIsInFlight();
+
+            expect(replays.matchRegistered(MATCH_ID)).toBe(false);
+            expect(progress.map(({ value }) => value)).toEqual([{ state: 'SAVING' }, null]);
         });
     });
 
