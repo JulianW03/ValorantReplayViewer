@@ -59,6 +59,6 @@ export const MatchDetailsPanel = (
         case KNOWN_QUEUE_IDS.TEAM_DEATHMATCH:
             return (<FFAMatchDetailsPanel {...props} />);
         default:
-            return (<div>Unknown queue type: {queueId} unable to render correctly.</div>);
+            return (<div>Unsupported game mode</div>);
     }
 };

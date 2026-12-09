@@ -123,7 +123,7 @@ function PartStateIcon({ part, state, busy, onDownload }: PartStateIconProps) {
             );
         case PartDownloadState.FAILED:
             return (
-                <Hint content={<div>Something went wrong<br />Click to retry the download</div>}>
+                <Hint content="Retry">
                     <Button
                         size="icon-sm"
                         variant="ghost"

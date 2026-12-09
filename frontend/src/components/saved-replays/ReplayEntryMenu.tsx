@@ -110,12 +110,10 @@ export function ReplayEntryMenu({
                     <ConfirmDialog
                         title="Delete replay?"
                         description={<>
-                            This will permanently delete the replay for match{' '}
                             <span className="font-mono rounded-sm bg-muted px-2 py-0.5">
                                 {replay.userMetadata?.name ?? truncateId(replay.uuid)}
-                            </span>.
-                            <br />
-                            This action cannot be undone.
+                            </span>{' '}
+                            will be permanently deleted.
                         </>}
                         confirmLabel="Delete"
                         onConfirm={onDelete}

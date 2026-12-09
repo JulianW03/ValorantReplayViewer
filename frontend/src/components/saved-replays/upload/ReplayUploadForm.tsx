@@ -104,7 +104,7 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                         <Icon className="size-7 text-muted-foreground" />
                         <p className="text-sm font-medium overflow-hidden">{file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                            {(file.size / 1024 / 1024).toFixed(1)} MB — click to change
+                            {(file.size / 1024 / 1024).toFixed(1)} MB
                         </p>
                     </>
                 ) : (
@@ -134,12 +134,7 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                     checked={override}
                     onCheckedChange={(v) => setOverride(v === true)}
                 />
-                <div>
-                    <p className="text-sm font-medium">Override if already exists</p>
-                    <p className="text-xs text-muted-foreground">
-                        Replace the stored replay if this match ID is already present.
-                    </p>
-                </div>
+                <p className="text-sm font-medium">Override if already exists</p>
             </label>
 
             {/* Upload error */}

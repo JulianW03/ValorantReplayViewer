@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AlertCircle, Package, RefreshCw, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Clock, Package, RefreshCw, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { queryKeys, useStorageStatus, useStoredMatches } from '@/lib/queries';
@@ -58,21 +59,11 @@ export function SavedReplaysPage() {
         <div className="flex flex-col gap-4">
             <StorageCard />
 
-            {!isSetup && storageStatus && (
-                <div
-                    className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-                    <AlertCircle className="size-4 shrink-0" />
-                    Initialize storage above to start saving and managing replays.
-                </div>
-            )}
-
             {isSetup && (
                 <>
                     <div className="flex items-center justify-between">
                         <p className="text-sm text-muted-foreground">
-                            {total > 0
-                                ? `${total} ${total === 1 ? 'replay' : 'replays'}`
-                                : 'No replays stored'}
+                            {total > 0 && `${total} ${total === 1 ? 'replay' : 'replays'}`}
                         </p>
                         <div className="flex items-center gap-2">
                             <UploadReplayDialog>
@@ -103,10 +94,13 @@ export function SavedReplaysPage() {
                         <div
                             className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-16 text-center">
                             <Package className="mb-3 size-8 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">No replays stored yet.</p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                Download replays from Recent Matches.
-                            </p>
+                            <p className="text-sm text-muted-foreground">No replays yet</p>
+                            <Button variant="outline" size="sm" className="mt-4" asChild>
+                                <Link to="/recent">
+                                    <Clock />
+                                    Recent Matches
+                                </Link>
+                            </Button>
                         </div>
                     ) : (
                         <>

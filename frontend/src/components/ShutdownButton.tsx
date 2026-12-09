@@ -12,7 +12,6 @@ export function ShutdownButton({ className }: ShutdownButtonProps) {
     return (
         <ConfirmDialog
             title="Shut down VRV?"
-            description="This will stop the VRV backend process. You will need to restart the application manually."
             confirmLabel="Shut down"
             onConfirm={() => shutdown()}
         >

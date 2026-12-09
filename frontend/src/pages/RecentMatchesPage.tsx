@@ -36,10 +36,7 @@ export function RecentMatchesPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-4">
-            <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
-                    {matches.length > 0 ? `${matches.length} matches loaded` : 'No matches loaded'}
-                </p>
+            <div className="flex items-center justify-end">
                 <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
                     <RefreshCw className={cn(isFetching && 'animate-spin')} />
                     Refresh
@@ -63,10 +60,7 @@ export function RecentMatchesPage() {
             ) : matches.length === 0 && !isError ? (
                 <div
                     className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-16 text-center">
-                    <p className="text-sm text-muted-foreground">No recent matches found.</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        Make sure VALORANT is running and you're signed in.
-                    </p>
+                    <p className="text-sm text-muted-foreground">No recent matches</p>
                 </div>
             ) : matches.length > 0 ? (
                 <div className="flex flex-col gap-2">
@@ -89,7 +83,7 @@ export function RecentMatchesPage() {
 
             {!isLoading && !isError && matches.length > 0 && (
                 <div ref={loadMoreRef} className="flex justify-center">
-                    {hasNextPage ? (
+                    {hasNextPage && (
                         <Button
                             variant="outline"
                             size="sm"
@@ -99,8 +93,6 @@ export function RecentMatchesPage() {
                             {isFetchingNextPage && <Loader2 className="animate-spin" />}
                             Load older matches
                         </Button>
-                    ) : (
-                        <p className="text-xs text-muted-foreground">No more matches.</p>
                     )}
                 </div>
             )}

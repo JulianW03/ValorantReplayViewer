@@ -3,6 +3,10 @@ import { useProductSession } from '@/lib/queries.ts';
 import type { ReactNode } from 'react';
 import type { ProductSessionDTO } from '@vrv/shared';
 
+const PRODUCT_NAMES: Record<string, string> = {
+    valorant: 'VALORANT',
+};
+
 type RequireSessionGuardProps = {
     productId: string;
     children: (session: ProductSessionDTO) => ReactNode;
@@ -22,12 +26,9 @@ export const RequireSessionGuard = (
             <div
                 className="flex flex-col items-center justify-center gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-6 py-8 text-center">
                 <MonitorOff className="size-8 text-amber-400" />
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm font-semibold text-amber-400">Product with id {productId} is not running</p>
-                    <p className="text-xs text-muted-foreground">
-                        Launch {productId} and wait for it to reach the main menu before using the injector.
-                    </p>
-                </div>
+                <p className="text-sm font-semibold text-amber-400">
+                    {PRODUCT_NAMES[productId] ?? productId} is not running
+                </p>
             </div>
         );
     }

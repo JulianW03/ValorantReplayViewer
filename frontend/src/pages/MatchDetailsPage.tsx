@@ -144,7 +144,7 @@ const MatchDetailsPage = (): JSX.Element => {
     }
 
     if (!data.riotMatchMetadata) {
-        return <div>No metadata for match ${matchId}</div>;
+        return <div>Match details unavailable</div>;
     }
 
     const hasHighlightPlayer = !!data.downloaderMetadata;
@@ -167,13 +167,13 @@ const MatchDetailsPage = (): JSX.Element => {
     };
 
     if (data.formatVersion === 1) {
-        return <div>Replay Version 1 doesnt support this view :(</div>;
+        return <div>Match details unavailable</div>;
     }
 
     const activePlayersByTeam = groupBy((p => p.teamId), ...data.riotMatchMetadata.matchMetadata.players.filter(p => !p.isObserver)!);
 
     if (Object.keys(activePlayersByTeam).length !== 2) {
-        return <div>Not supported...</div>;
+        return <div>Match details unavailable</div>;
     }
 
     switch (tab) {

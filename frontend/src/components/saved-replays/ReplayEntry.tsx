@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { Archive, BugPlay, ChevronLeft, Download, type LucideIcon, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useDeleteMatch, useUpdateUserMetadata, useUserMetadata } from '@/lib/queries';
 import { API_BASE, ApiError } from '@/lib/api';
@@ -37,12 +38,26 @@ interface ReplayEntryProps {
     defaultExpanded?: boolean;
 }
 
-const IMPORT_FLOW_LABELS: Record<ImportFlowId, string> = {
-    MANUAL_DOWNLOAD: 'Downloaded manually',
-    AUTO_ARCHIVE: 'Auto-archived',
-    INJECTION_PLACEHOLDER: 'Injection Placeholder',
-    FILE_UPLOAD: 'Uploaded',
+const IMPORT_FLOWS: Record<ImportFlowId, { icon: LucideIcon; label: string }> = {
+    MANUAL_DOWNLOAD: { icon: Download, label: 'Downloaded' },
+    AUTO_ARCHIVE: { icon: Archive, label: 'Auto-archived' },
+    INJECTION_PLACEHOLDER: { icon: BugPlay, label: 'Saved during injection' },
+    FILE_UPLOAD: { icon: Upload, label: 'Uploaded' },
 };
+
+function ImportFlowIcon({ flowId }: { flowId: ImportFlowId }) {
+    const { icon: Icon, label } = IMPORT_FLOWS[flowId];
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <span className="ml-auto shrink-0 text-muted-foreground" aria-label={label}>
+                    <Icon className="size-3.5" />
+                </span>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+    );
+}
 
 // Small helper so every "we don't have this piece of data" case renders
 // the same way instead of each field inventing its own placeholder.
@@ -134,11 +149,7 @@ export function ReplayEntry({
                         ))}
                     </div>
                 ) : null}
-                {replay.importFlowId && (
-                    <Badge variant="outline" className="ml-auto shrink-0 text-[10px] font-normal text-muted-foreground">
-                        {IMPORT_FLOW_LABELS[replay.importFlowId]}
-                    </Badge>
-                )}
+                {replay.importFlowId && <ImportFlowIcon flowId={replay.importFlowId} />}
             </div>
 
             {/* Summary row */}
@@ -173,9 +184,7 @@ export function ReplayEntry({
                 {/* Map */}
                 <div className="truncate text-xs text-muted-foreground"
                      title={mapAsset?.displayName ?? matchInfo?.mapId}>
-                    {hasMatchData ? (mapAsset?.displayName ?? mapDisplayName(matchInfo!.mapId)) : (
-                        <span className="text-muted-foreground/50 italic">No match data</span>
-                    )}
+                    {hasMatchData ? (mapAsset?.displayName ?? mapDisplayName(matchInfo!.mapId)) : <Fallback />}
                 </div>
 
                 {/* Player */}

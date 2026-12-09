@@ -48,9 +48,8 @@ export function StorageCard() {
                     <ConfirmDialog
                         title="Delete storage?"
                         description={<>
-                            This will permanently delete all{' '}
-                            {storageStatus?.matchCount ?? 0}{' '}
-                            {(storageStatus?.matchCount ?? 0) === 1 ? 'replay' : 'replays'} and remove the storage directory. This action cannot be undone.
+                            All {storageStatus?.matchCount ?? 0}{' '}
+                            {(storageStatus?.matchCount ?? 0) === 1 ? 'replay' : 'replays'} will be permanently deleted.
                         </>}
                         confirmLabel="Delete"
                         onConfirm={() => teardownStorage()}

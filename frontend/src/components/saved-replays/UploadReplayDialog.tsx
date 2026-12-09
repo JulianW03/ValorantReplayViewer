@@ -3,7 +3,6 @@ import { FileArchive, FileJson, FileVideo } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
@@ -17,25 +16,25 @@ import { RiotMetadataUploadForm } from '@/components/saved-replays/upload/RiotMe
 const UPLOAD_TYPE_OPTIONS: {
     type: ReplayFileType;
     label: string;
-    description: string;
+    extension: string;
     icon: typeof FileArchive;
 }[] = [
     {
         type: ReplayFileTypeSchema.enum.package,
         label: 'Full Package',
-        description: 'VRV Replay Package',
+        extension: '.vrp',
         icon: FileArchive,
     },
     {
         type: ReplayFileTypeSchema.enum.replayFile,
         label: 'Raw Replay',
-        description: 'Valorant Replay File',
+        extension: '.vrf',
         icon: FileVideo,
     },
     {
         type: ReplayFileTypeSchema.enum.riotMetadata,
         label: 'Match JSON',
-        description: 'Raw Riot match response',
+        extension: '.json',
         icon: FileJson,
     },
 ];
@@ -67,12 +66,9 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
+            <DialogContent aria-describedby={undefined}>
                 <DialogHeader>
                     <DialogTitle>Upload Replay</DialogTitle>
-                    <DialogDescription>
-                        Choose what you're importing, then select the matching file.
-                    </DialogDescription>
                 </DialogHeader>
 
                 {/* Upload type selector */}
@@ -95,7 +91,7 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
                             >
                                 <Icon className={cn('size-5', selected ? 'text-primary' : 'text-muted-foreground')} />
                                 <p className="text-xs font-medium">{option.label}</p>
-                                <p className="text-[0.7rem] text-muted-foreground">{option.description}</p>
+                                <p className="font-mono text-[0.7rem] text-muted-foreground">{option.extension}</p>
                             </button>
                         );
                     })}

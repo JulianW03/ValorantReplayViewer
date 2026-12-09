@@ -1,4 +1,5 @@
-import { CheckCircle2, Clock, Download, Info, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Download, HardDrive, Loader2, Play, RotateCcw, XCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { queryKeys, useCancelInject, useInjectStatus } from '@/lib/queries';
 import { cn } from 'cn';
@@ -6,12 +7,14 @@ import { type InjectState, InjectStates } from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
 import InjectMatchInfoTab from '@/components/saved-replays/InjectMatchInfoTab.tsx';
 
-const STEPS: { state: InjectState; label: string }[] = [
-    { state: InjectStates.DOWNLOADING_PLACEHOLDER, label: 'Preparing' },
-    { state: InjectStates.AWAITING_REPLAY_START, label: 'Waiting for start' },
-    { state: InjectStates.INJECTED, label: 'Injected' },
-    { state: InjectStates.RESTORING_ORIGINAL_REPLAY, label: 'Restoring original' },
-];
+const STATE_LABELS: Record<InjectState, string> = {
+    IDLE: 'Idle',
+    DOWNLOADING_PLACEHOLDER: 'Preparing',
+    AWAITING_REPLAY_START: 'Waiting for start',
+    INJECTED: 'Injected',
+    RESTORING_ORIGINAL_REPLAY: 'Restoring',
+    FAILED: 'Failed',
+};
 
 const STEP_ORDER: InjectState[] = [
     InjectStates.DOWNLOADING_PLACEHOLDER,
@@ -19,20 +22,6 @@ const STEP_ORDER: InjectState[] = [
     InjectStates.INJECTED,
     InjectStates.RESTORING_ORIGINAL_REPLAY,
 ];
-
-const STATE_DESCRIPTION: Record<InjectState, string> = {
-    IDLE: 'No injection in progress. Go to Saved Replays, find a match, and click the inject button.',
-    DOWNLOADING_PLACEHOLDER:
-        'Fetching a placeholder replay from Riot servers. This is used as a stand-in so VALORANT loads correctly.',
-    AWAITING_REPLAY_START:
-        'Open the placeholder match in VALORANT\'s Replay viewer. Once the replay begins loading, the target replay will be swapped in automatically.',
-    INJECTED:
-        'Injection complete. The target replay is now active inside VALORANT. Return here to monitor when it ends.',
-    RESTORING_ORIGINAL_REPLAY:
-        'The original placeholder replay is being restored. This usually happens after the injected replay finishes, but can also be triggered by cancelling mid-inject.',
-    FAILED:
-        'Something went wrong during injection. Cancel below to reset, then try again from Saved Replays.',
-};
 
 function StateIcon({ state }: { state: InjectState }) {
     switch (state) {
@@ -57,7 +46,7 @@ function ProgressSteps({ currentState }: { currentState: InjectState }) {
             <div
                 className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 <XCircle className="size-4 shrink-0" />
-                Injection failed — cancel to reset
+                Injection failed
             </div>
         );
     }
@@ -66,11 +55,11 @@ function ProgressSteps({ currentState }: { currentState: InjectState }) {
 
     return (
         <div className="flex items-start justify-center">
-            {STEPS.map((step, i) => {
+            {STEP_ORDER.map((state, i) => {
                 const done = i < currentIdx;
                 const active = i === currentIdx;
                 return (
-                    <div key={step.state} className="flex items-start">
+                    <div key={state} className="flex items-start">
                         <div className="flex flex-col items-center gap-2">
                             <div
                                 className={cn(
@@ -90,10 +79,10 @@ function ProgressSteps({ currentState }: { currentState: InjectState }) {
                                     active ? 'font-medium text-foreground' : 'text-muted-foreground',
                                 )}
                             >
-                {step.label}
+                {STATE_LABELS[state]}
               </span>
                         </div>
-                        {i < STEPS.length - 1 && (
+                        {i < STEP_ORDER.length - 1 && (
                             <div
                                 className={cn(
                                     'mx-3 mt-4 h-px w-20 shrink-0',
@@ -108,6 +97,18 @@ function ProgressSteps({ currentState }: { currentState: InjectState }) {
     );
 }
 
+function OpenPlaceholderCallout({ matchId }: { matchId: string }) {
+    return (
+        <div className="flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 px-5 py-4">
+            <p className="flex items-center gap-2 text-sm font-medium">
+                <Play className="size-4 text-primary" />
+                Open this replay in VALORANT
+            </p>
+            <InjectMatchInfoTab matchId={matchId} />
+        </div>
+    );
+}
+
 export function InjectorPage() {
     const queryClient = useQueryClient();
     const injectStatus = useInjectStatus();
@@ -115,6 +116,11 @@ export function InjectorPage() {
 
     const injectState = injectStatus?.state ?? InjectStates.IDLE;
     const isActive = injectState !== InjectStates.IDLE;
+    const isFailed = injectState === InjectStates.FAILED;
+    const placeholderMatchId = injectState === InjectStates.AWAITING_REPLAY_START
+        ? injectStatus?.placeholderMatchId
+        : null;
+    const targetMatchId = injectStatus?.targetMatchId;
 
     return (
         <div className="flex w-full flex-col gap-4">
@@ -122,9 +128,7 @@ export function InjectorPage() {
             <div className="flex items-center justify-between rounded-lg border border-border bg-card px-5 py-4">
                 <div className="flex items-center gap-3">
                     <StateIcon state={injectState} />
-                    <div>
-                        <p className="text-sm font-medium">{injectState.replaceAll('_', ' ')}</p>
-                    </div>
+                    <p className="text-sm font-medium">{STATE_LABELS[injectState]}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
@@ -134,6 +138,14 @@ export function InjectorPage() {
                     >
                         Refresh
                     </Button>
+                    {!isActive && (
+                        <Button size="sm" variant="outline" asChild>
+                            <Link to="/saved">
+                                <HardDrive />
+                                Saved Matches
+                            </Link>
+                        </Button>
+                    )}
                     {isActive && (
                         <Button
                             size="sm"
@@ -141,8 +153,8 @@ export function InjectorPage() {
                             onClick={() => cancelInject()}
                             disabled={isCancelling}
                         >
-                            {isCancelling ? <Loader2 className="animate-spin" /> : null}
-                            Cancel
+                            {isCancelling ? <Loader2 className="animate-spin" /> : isFailed && <RotateCcw />}
+                            {isFailed ? 'Reset' : 'Cancel'}
                         </Button>
                     )}
                 </div>
@@ -156,18 +168,9 @@ export function InjectorPage() {
                 <ProgressSteps currentState={injectState} />
             </div>
 
-            {
-                !!injectStatus?.targetMatchId ?
-                    <InjectMatchInfoTab matchId={injectStatus.targetMatchId!} /> :
-                    <></>
-            }
-
-
-            {/* Contextual description */}
-            <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-muted/20 px-5 py-4">
-                <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">{STATE_DESCRIPTION[injectState]}</p>
-            </div>
+            {placeholderMatchId
+                ? <OpenPlaceholderCallout matchId={placeholderMatchId} />
+                : targetMatchId && <InjectMatchInfoTab matchId={targetMatchId} />}
         </div>
     );
 }

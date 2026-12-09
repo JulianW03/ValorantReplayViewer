@@ -335,8 +335,8 @@ export function VersusTab({ data }: VersusTabProps) {
                             {visibleEvents.length === 0 ? (
                                 <p className={'py-4 text-center text-sm text-muted-foreground'}>
                                     {duels.events.length === 0
-                                        ? 'These two never crossed paths. Pick another pairing to see their fights.'
-                                        : 'No direct kills between them yet — enable "Show assists" to see assisted kills.'}
+                                        ? 'No kills between these two.'
+                                        : 'Only assisted kills. Enable Show assists.'}
                                 </p>
                             ) : (
                                 <Table>

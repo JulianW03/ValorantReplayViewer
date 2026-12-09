@@ -392,7 +392,7 @@ export function ConfigPage() {
                 <div>
                     <p className="text-sm font-medium">Configuration overrides</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                        Override specific values from the default config. All changes take effect after a backend restart.
+                        Changes apply after restarting VRV.
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -408,7 +408,7 @@ export function ConfigPage() {
                     )}
                     <ConfirmDialog
                         title="Reset to defaults"
-                        description="This will delete your config overrides file and restore all settings to their default values. A backend restart is required for changes to take effect."
+                        description="All overrides will be cleared. Restart VRV to apply."
                         confirmLabel="Reset"
                         onConfirm={handleReset}
                     >
@@ -427,13 +427,7 @@ export function ConfigPage() {
             {/* Warning */}
             <div className="flex items-start gap-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-5 py-4 text-yellow-400">
                 <Info className="mt-0.5 size-4 shrink-0" />
-                <div>
-                    <p className="text-sm font-medium">Only use this if you know exactly what you are doing</p>
-                    <p className="mt-0.5 text-xs text-yellow-400/70">
-                        Config overrides bypass the automatic defaults and can break the application if set incorrectly.
-                        Leave all fields blank to use the built-in defaults.
-                    </p>
-                </div>
+                <p className="text-sm font-medium">Only use this if you know exactly what you are doing</p>
             </div>
 
             {isLoading ? (

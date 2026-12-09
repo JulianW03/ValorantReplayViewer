@@ -10,7 +10,7 @@ import { UnknownStatusReason, type UpdateStatus, UpdateStatusIndicator } from '@
 const UNKNOWN_REASON_TEXT: Record<z.infer<typeof UnknownStatusReason>, string> = {
     [UnknownStatusReason.enum.NO_FETCH_YET]: 'Checking for updates…',
     [UnknownStatusReason.enum.REMOTE_FETCH_FAILED]: 'Could not reach GitHub to check for updates.',
-    [UnknownStatusReason.enum.REMOTE_SCHEMA_INVALID]: 'GitHub returned release information that could not be read.',
+    [UnknownStatusReason.enum.REMOTE_SCHEMA_INVALID]: 'Could not check for updates.',
     [UnknownStatusReason.enum.VERSION_PARSE_FAILED]: 'The installed app version could not be determined.',
 }
 

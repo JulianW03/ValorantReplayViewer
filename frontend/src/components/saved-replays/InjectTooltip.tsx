@@ -4,13 +4,19 @@ export const InjectTooltip = ({
                            tooltip,
                            children,
                        }: {
-    tooltip: string;
+    tooltip: string | null;
     children: React.ReactNode;
-}) => (
-    <Tooltip>
-        <TooltipTrigger asChild>
-            <div>{children}</div>
-        </TooltipTrigger>
-        <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
-);
+}) => {
+    if (!tooltip) {
+        return children;
+    }
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <div>{children}</div>
+            </TooltipTrigger>
+            <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+    );
+};

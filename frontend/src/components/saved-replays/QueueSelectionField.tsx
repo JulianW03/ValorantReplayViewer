@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { type LucideIcon, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -20,13 +20,13 @@ const MODE_LABELS: Record<QueueSelectionType, string> = {
 
 interface QueueSelectionFieldProps {
     label: string;
-    description: string;
+    icon: LucideIcon;
     value: QueueSelectionDraft;
     disabled?: boolean;
     onChange: (value: QueueSelectionDraft) => void;
 }
 
-export function QueueSelectionField({ label, description, value, disabled, onChange }: QueueSelectionFieldProps) {
+export function QueueSelectionField({ label, icon: Icon, value, disabled, onChange }: QueueSelectionFieldProps) {
     const [customQueueId, setCustomQueueId] = useState('');
 
     const presetIds = QUEUE_ID_PRESETS.map((preset) => preset.id);
@@ -54,9 +54,9 @@ export function QueueSelectionField({ label, description, value, disabled, onCha
     return (
         <div className="flex flex-col gap-3 border-b border-border py-4 last:border-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="flex items-center gap-2">
+                    <Icon className="size-4 text-muted-foreground" />
                     <p className="text-sm font-medium">{label}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
                 </div>
                 <Select
                     value={value.type}
@@ -113,7 +113,7 @@ export function QueueSelectionField({ label, description, value, disabled, onCha
                         <Input
                             value={customQueueId}
                             disabled={disabled}
-                            placeholder="Custom queue ID, e.g. for a new game mode"
+                            placeholder="Custom queue ID"
                             aria-label={`Custom queue ID for ${label}`}
                             className="h-8 font-mono text-xs"
                             onChange={(event) => setCustomQueueId(event.target.value)}
