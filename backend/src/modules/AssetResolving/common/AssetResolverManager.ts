@@ -32,13 +32,19 @@ export abstract class AssetResolverManager<TId extends PropertyKey, TEntry, TDto
         return `http://127.0.0.1:${this.config.configurations.app.port}/api/v1/assets/proxy?url=${encodeURIComponent(externalUrl)}`;
     }
 
-    private overrideProxyResourcesFor(entry: TEntry): TEntry {
-        for (const [key, value] of Object.entries(entry as Record<string, unknown>)) {
-            if (typeof value === 'string' && value.startsWith('http')) {
-                (entry as Record<string, unknown>)[key] = this.proxyAssetUrl(value);
-            }
+    private overrideProxyResourcesFor<T>(value: T): T {
+        if (typeof value === 'string') {
+            return (value.startsWith('http') ? this.proxyAssetUrl(value) : value) as T;
         }
-        return entry;
+        if (Array.isArray(value)) {
+            return value.map((item) => this.overrideProxyResourcesFor(item)) as T;
+        }
+        if (value !== null && typeof value === 'object') {
+            return Object.fromEntries(
+                Object.entries(value).map(([key, nested]) => [key, this.overrideProxyResourcesFor(nested)]),
+            ) as T;
+        }
+        return value;
     }
 
     onModuleInit() {

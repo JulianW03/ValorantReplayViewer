@@ -238,8 +238,10 @@ export interface DuelEvent {
     loser: GUID;
     /** The player who actually landed the kill — differs from `winner` on assisted duels. */
     killer: GUID;
+    victim: GUID;
+    assistants: GUID[];
     damageType: string;
-    weaponId?: string | null;
+    damageItem?: string | null;
 }
 
 export interface HeadToHeadDamage {
@@ -309,8 +311,10 @@ export function buildDuelSummary(index: MatchIndex, aId: GUID, bId: GUID): DuelS
                 winner,
                 loser,
                 killer: kill.killer,
+                victim: kill.victim,
+                assistants: kill.assistants ?? [],
                 damageType: kill.finishingDamage?.damageType ?? 'Unknown',
-                weaponId: kill.finishingDamage?.damageItem,
+                damageItem: kill.finishingDamage?.damageItem,
             });
 
             const side = winner === aId ? a : b;

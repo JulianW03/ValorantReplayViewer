@@ -1,6 +1,19 @@
 import { z } from 'zod';
 import { ExternalURLSchema } from '../ExternalURL.schema';
 
+export const AgentAbilitySlotSchema = z.enum(['Ability1', 'Ability2', 'Grenade', 'Ultimate', 'Passive']);
+
+export type AgentAbilitySlot = z.infer<typeof AgentAbilitySlotSchema>;
+
+export const AgentAbilitySchema = z.object({
+    slot: z.union([AgentAbilitySlotSchema, z.string()]),
+    displayName: z.string(),
+    description: z.string().nullable(),
+    displayIcon: ExternalURLSchema.nullable(),
+});
+
+export type AgentAbility = z.infer<typeof AgentAbilitySchema>;
+
 export const AgentAssetDTOSchema = z.object({
     displayName: z.string(),
     description: z.string().nullable(),
@@ -19,6 +32,8 @@ export const AgentAssetDTOSchema = z.object({
     killfeedPortrait: ExternalURLSchema.nullable(),
     minimapPortrait: ExternalURLSchema.nullable().optional(),
     homeScreenPromoTileImage: ExternalURLSchema.nullable(),
+
+    abilities: z.array(AgentAbilitySchema).nullable().transform((abilities) => abilities ?? []),
 
     background: ExternalURLSchema.nullable(),
     backgroundGradientColors: z.array(z.string()).nullable(),
