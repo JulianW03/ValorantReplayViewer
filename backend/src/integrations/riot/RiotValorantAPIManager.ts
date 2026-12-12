@@ -63,7 +63,6 @@ export enum ValorantServiceUrl {
     PREGAME = 'PREGAME',
     PREMIER = 'PREMIER',
     PROGRESSION = 'PROGRESSION',
-    // Your shop maybe ?
     PURCHASEMERCHANT = 'PURCHASEMERCHANT',
     REGION_INDEX = 'REGION_INDEX',
     REPLAY_CATALOG = 'REPLAY_CATALOG',

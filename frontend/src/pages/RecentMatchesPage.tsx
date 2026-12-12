@@ -64,7 +64,6 @@ export function RecentMatchesPage() {
                 </div>
             ) : matches.length > 0 ? (
                 <div className="flex flex-col gap-2">
-                    {/* Column header */}
                     <div
                         className="grid items-center gap-3 px-4 text-xs font-medium text-muted-foreground"
                         style={{ gridTemplateColumns: GRID_COLS }}

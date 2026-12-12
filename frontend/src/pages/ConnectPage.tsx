@@ -11,7 +11,6 @@ export function ConnectPage() {
   const { data: isConnected, isLoading, isError } = useIsConnected()
   const { mutate: connect, isPending: isConnecting, error: connectError } = useConnect()
 
-  // Redirect once connected
   useEffect(() => {
     if (isConnected === true) {
       navigate('/saved', { replace: true })
@@ -20,7 +19,6 @@ export function ConnectPage() {
 
   return (
     <div className="relative flex h-screen flex-col items-center justify-center gap-8 p-8">
-      {/* Logo */}
       <div className="flex flex-col items-center gap-3">
         <div className="flex h-20 w-20 items-center justify-center">
           <SimpleLogo className="size-20 text-primary" />
@@ -31,7 +29,6 @@ export function ConnectPage() {
         </div>
       </div>
 
-      {/* Status card */}
       <div className="flex w-full max-w-sm flex-col items-center gap-5 rounded-xl border border-border bg-card px-6 py-6 text-center shadow-sm">
         {isLoading ? (
           <div className="flex flex-col items-center gap-3">

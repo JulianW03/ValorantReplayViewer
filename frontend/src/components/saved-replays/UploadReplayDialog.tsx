@@ -71,7 +71,6 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
                     <DialogTitle>Upload Replay</DialogTitle>
                 </DialogHeader>
 
-                {/* Upload type selector */}
                 <div className="grid grid-cols-3 gap-2">
                     {UPLOAD_TYPE_OPTIONS.map((option) => {
                         const Icon = option.icon;

@@ -22,10 +22,6 @@ export interface ShotBreakdown {
 export const shotTotal = (s: ShotBreakdown): number => s.head + s.body + s.leg;
 export const headshotRate = (s: ShotBreakdown): number => (shotTotal(s) === 0 ? 0 : s.head / shotTotal(s));
 
-// ---------------------------------------------------------------------------
-// Index
-// ---------------------------------------------------------------------------
-
 export interface MatchIndex {
     match: Match;
     metadata: RiotMatchMetadata;
@@ -78,10 +74,6 @@ export const displayName = (index: MatchIndex, subject: GUID): { gameName: strin
         tagLine: resolved?.tagLine ?? player?.tagLine ?? '',
     };
 };
-
-// ---------------------------------------------------------------------------
-// Aggregate stats
-// ---------------------------------------------------------------------------
 
 export interface VersusPlayerStats {
     subject: GUID;
@@ -234,10 +226,6 @@ export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayer
         performance: statsBlock
     };
 }
-
-// ---------------------------------------------------------------------------
-// Duels
-// ---------------------------------------------------------------------------
 
 export type DuelKind = 'direct' | 'assisted';
 

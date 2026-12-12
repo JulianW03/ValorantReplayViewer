@@ -1,6 +1,6 @@
 import { Loader2, Power } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useShutdown } from '@/lib/queries';
 
 interface ShutdownButtonProps {

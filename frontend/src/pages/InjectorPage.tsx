@@ -124,7 +124,6 @@ export function InjectorPage() {
 
     return (
         <div className="flex w-full flex-col gap-4">
-            {/* Status header card */}
             <div className="flex items-center justify-between rounded-lg border border-border bg-card px-5 py-4">
                 <div className="flex items-center gap-3">
                     <StateIcon state={injectState} />
@@ -160,7 +159,6 @@ export function InjectorPage() {
                 </div>
             </div>
 
-            {/* Step progress */}
             <div className="rounded-lg border border-border bg-card px-5 py-5">
                 <p className="mb-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Progress

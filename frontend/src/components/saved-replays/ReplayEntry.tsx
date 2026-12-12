@@ -18,8 +18,6 @@ import { ReplayEntryDetails } from './ReplayEntryDetails';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Shared grid layout — applied to both the header row and each entry's
-// summary row so columns stay aligned. Columns: queue | map | player | stored | status+controls
 export const GRID_COLS = '6rem 1fr 10rem 8rem 1fr' as const;
 
 export const ReplayRowButtons = {
@@ -59,8 +57,6 @@ function ImportFlowIcon({ flowId }: { flowId: ImportFlowId }) {
     );
 }
 
-// Small helper so every "we don't have this piece of data" case renders
-// the same way instead of each field inventing its own placeholder.
 function Fallback({ label = '—' }: { label?: string }) {
     return <span className="text-muted-foreground/50">{label}</span>;
 }
@@ -152,7 +148,6 @@ export function ReplayEntry({
                 {replay.importFlowId && <ImportFlowIcon flowId={replay.importFlowId} />}
             </div>
 
-            {/* Summary row */}
             <div
                 className="relative isolate grid items-center gap-3 px-4 py-5 text-sm"
                 style={{ gridTemplateColumns: GRID_COLS }}
@@ -181,13 +176,11 @@ export function ReplayEntry({
                     )}
                 </div>
 
-                {/* Map */}
                 <div className="truncate text-xs text-muted-foreground"
                      title={mapAsset?.displayName ?? matchInfo?.mapId}>
                     {hasMatchData ? (mapAsset?.displayName ?? mapDisplayName(matchInfo!.mapId)) : <Fallback />}
                 </div>
 
-                {/* Player */}
                 <div className="text-xs text-muted-foreground">
                     {playerAlias ? (
                         <>
@@ -199,7 +192,6 @@ export function ReplayEntry({
                     )}
                 </div>
 
-                {/* Stored at */}
                 <div
                     className="text-xs text-muted-foreground"
                     title={downloadedAt ? new Date(downloadedAt).toLocaleString() : undefined}
@@ -207,8 +199,6 @@ export function ReplayEntry({
                     {downloadedAt ? storedAt : <Fallback />}
                 </div>
 
-                {/* Status + controls — paired in one cell, mirroring the mockup's
-                    "label on the left, icon cluster on the right" last column. */}
                 <div className="flex items-center justify-end">
                     <div className="flex items-center px-2">
                         <OutdatedTag matchGameVersion={matchInfo?.gameVersion || null} />

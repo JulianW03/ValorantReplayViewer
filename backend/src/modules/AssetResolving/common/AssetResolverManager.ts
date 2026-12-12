@@ -6,12 +6,6 @@ import { OutputMappingRecomputingMapBehavior } from '@/core/data/behaviors/viewM
 import { KeyDataViewable } from '@/core/data/interfaces/capabilities/KeyDataViewable';
 import { type AppConfig } from '@/config/configLoader';
 
-/**
- * Base for asset resolver managers: fetches a list of entries from the
- * ValorantAssetAPI, rewrites any external resource URL to go through the
- * local asset proxy, and keeps the result queryable by key. Subclasses only
- * need to say how to fetch entries and how to key them.
- */
 export abstract class AssetResolverManager<TId extends PropertyKey, TEntry, TDto = TEntry>
     implements KeyDataViewable<TId, TDto>, OnModuleInit {
     protected readonly manager: IMapDataManager<TId, TEntry, TDto>;

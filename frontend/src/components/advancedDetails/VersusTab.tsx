@@ -30,7 +30,6 @@ import { useWeaponRegistry } from '@/lib/queries.ts';
 const TEAM_STYLES: Record<TWO_TEAMS_TEAM_ID, { text: string; glow: string }> = {
     [TWO_TEAM_IDS.RED]: {
         text: 'text-rose-500 dark:text-rose-400',
-        // drop-shadow follows the alpha channel, so the glow traces the slanted edge.
         glow: 'drop-shadow-[0_0_12px_rgba(244,63,94,0.7)]',
     },
     [TWO_TEAM_IDS.BLUE]: {
@@ -42,10 +41,6 @@ const TEAM_STYLES: Record<TWO_TEAMS_TEAM_ID, { text: string; glow: string }> = {
 const number0 = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 const number2 = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const percent = (n: number) => `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
-
-// ---------------------------------------------------------------------------
-// Selector
-// ---------------------------------------------------------------------------
 
 const PlayerPick = ({
 
@@ -126,10 +121,6 @@ const TeamStrip = ({
         }}
     />
 );
-
-// ---------------------------------------------------------------------------
-// Shared row
-// ---------------------------------------------------------------------------
 
 interface StatRowProps {
     label: string;
@@ -218,10 +209,6 @@ const DuelRow = ({
         </TableRow>
     );
 };
-
-// ---------------------------------------------------------------------------
-// Tab
-// ---------------------------------------------------------------------------
 
 export interface VersusTabProps {
     data: ReplayMetadataV2;

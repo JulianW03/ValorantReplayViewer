@@ -5,10 +5,6 @@ import * as LocalLinkResolver from "@/lib/LocalLinkResolver.ts"
 const RECONNECT_DELAY_MS = 3000
 
 /**
- * Manages the WebSocket connection lifecycle.
- * On disconnect, automatically retries every 3 seconds.
- * Dispatches incoming events to the Zustand store's handleWSEvent action.
- *
  * Call this once at the top-level App component.
  */
 export function useWebSocket() {

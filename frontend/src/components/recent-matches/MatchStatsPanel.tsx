@@ -38,7 +38,6 @@ export function MatchStatsPanel({ matchId }: MatchStatsPanelProps) {
         );
     }
 
-    // Not cached in backend yet — offer to trigger a fetch
     if (stats === null || stats === undefined) {
         return (
             <div className="border-t border-border/50 px-4 pb-4 pt-3 flex items-center justify-center">

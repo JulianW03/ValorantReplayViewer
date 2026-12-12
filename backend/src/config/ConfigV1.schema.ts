@@ -2,10 +2,6 @@ import { z } from 'zod';
 import semver, { SemVer } from 'semver';
 import path from 'path';
 
-// ---------------------------------------------------------------------------
-// Enums
-// ---------------------------------------------------------------------------
-
 export const SupportedRegionSchema = z.enum(['na', 'latam', 'eu', 'ap', 'kr', 'br']);
 export type SupportedRegion = z.infer<typeof SupportedRegionSchema>;
 
@@ -24,10 +20,6 @@ export const RegionToDefaultShardMap: Record<SupportedRegion, SupportedShard> = 
     kr: SupportedShardSchema.enum.kr
 } as const;
 
-// ---------------------------------------------------------------------------
-// VersionConfig
-// ---------------------------------------------------------------------------
-
 export const VersionConfig = z.object({
     config: z.number(),
     app: z.string().refine((v) => semver.valid(v) !== null, {
@@ -39,10 +31,6 @@ export type VersionConfig = z.infer<typeof VersionConfig>;
 export function getSemver(version: VersionConfig): SemVer {
     return new SemVer(version.app);
 }
-
-// ---------------------------------------------------------------------------
-// FilepathEntry / FilepathConfig
-// ---------------------------------------------------------------------------
 
 export const FilepathEntry = z.object({
     relativeToEnvVar: z.string().optional(),
@@ -66,10 +54,6 @@ export const FilepathConfig = z.object({
     'valorant-saved': FilepathEntry,
 });
 export type FilepathConfig = z.infer<typeof FilepathConfig>;
-
-// ---------------------------------------------------------------------------
-// Configurations
-// ---------------------------------------------------------------------------
 
 export const VersionReadConfiguration = z.object({
     'retry-timeout-ms': z.number().int().positive().default(5_000),
@@ -112,10 +96,6 @@ export const Configurations = z.object({
 });
 export type Configurations = z.infer<typeof Configurations>;
 
-// ---------------------------------------------------------------------------
-// Overrides
-// ---------------------------------------------------------------------------
-
 export const ValorantVersionReadOverrides = z.object({
     version: z.string().optional(),
 });
@@ -132,10 +112,6 @@ export const OverrideConfig = z.object({
     'valorant-version-read': ValorantVersionReadOverrides
 });
 export type OverrideConfig = z.infer<typeof OverrideConfig>;
-
-// ---------------------------------------------------------------------------
-// Root DTO
-// ---------------------------------------------------------------------------
 
 export const EnvConfigV1DTOSchema = z.object({
     version: VersionConfig,

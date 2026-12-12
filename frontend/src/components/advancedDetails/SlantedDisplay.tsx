@@ -13,6 +13,9 @@ export interface ItemProps {
     direction: FacingDirection
 }
 
+/**
+ * Supports a controlled mode (`activeIndex` + `onActiveIndexChange`) and an uncontrolled mode (`defaultActiveIndex`).
+ */
 interface SlantedDisplayProps<T> {
     items: T[];
     renderItem: (
@@ -21,10 +24,8 @@ interface SlantedDisplayProps<T> {
     ) => React.ReactNode;
     tilt?: number;
     gap?: number;
-    // Controlled mode
     activeIndex?: number;
     onActiveIndexChange?: (index: number) => void;
-    // Uncontrolled mode
     defaultActiveIndex?: number;
     tiltTowards: FacingDirection;
 }

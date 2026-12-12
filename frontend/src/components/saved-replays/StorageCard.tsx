@@ -1,7 +1,7 @@
 import { HardDrive, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useSetupStorage, useStorageStatus, useTeardownStorage } from '@/lib/queries'
 import { cn } from 'cn'
 import { formatBytes } from './formatters'

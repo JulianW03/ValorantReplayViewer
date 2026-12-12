@@ -1,13 +1,6 @@
 import { Get, NotFoundException, Param } from '@nestjs/common';
 import { KeyDataViewable } from '@/core/data/interfaces/capabilities/KeyDataViewable';
 
-/**
- * Base for asset resolver controllers: exposes `GET /:id` and `GET /` over a
- * `KeyDataViewable` manager. Subclasses just need their own `@Controller`
- * decorator and a constructor forwarding the concrete manager + a label used
- * in not-found messages. Nest merges route handlers up the prototype chain,
- * so the inherited `@Get` routes are registered on the subclass as-is.
- */
 export abstract class AssetResolverController<TId extends PropertyKey, TDto> {
     protected constructor(
         protected readonly assetResolver: KeyDataViewable<TId, TDto>,

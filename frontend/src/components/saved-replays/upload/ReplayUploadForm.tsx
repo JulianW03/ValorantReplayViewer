@@ -18,11 +18,6 @@ export interface ReplayUploadFormProps {
     onUploaded: () => void;
 }
 
-/**
- * Shared drop-zone + override + submit UI for a single replay upload type.
- * Each concrete upload type (package/.vrp, raw replay/.vrf, Riot match/.json)
- * wraps this with its own extension, icon, and `buildRequest`.
- */
 export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children, onUploaded }: ReplayUploadFormProps) {
     const [file, setFile] = useState<File | null>(null);
     const [fileError, setFileError] = useState<string | null>(null);
@@ -72,7 +67,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
 
     return (
         <>
-            {/* Drop zone */}
             <div
                 role="button"
                 tabIndex={0}
@@ -118,7 +112,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                 )}
             </div>
 
-            {/* File type mismatch error */}
             {fileError && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     <AlertCircle className="size-4 shrink-0" />
@@ -128,7 +121,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
 
             {children}
 
-            {/* Override option */}
             <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                     checked={override}
@@ -137,7 +129,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                 <p className="text-sm font-medium">Override if already exists</p>
             </label>
 
-            {/* Upload error */}
             {uploadReplay.isError && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     <AlertCircle className="size-4 shrink-0" />

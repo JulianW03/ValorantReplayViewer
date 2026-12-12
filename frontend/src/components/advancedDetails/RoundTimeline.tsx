@@ -65,7 +65,6 @@ export function RoundTimeline({ data, height = 250 }: RoundTimelineProps) {
             </div>
 
             <div style={{ position: 'relative', width: '100%', height }}>
-                {/* base line */}
                 <div style={{
                     position: 'absolute',
                     left: 0,
@@ -75,7 +74,6 @@ export function RoundTimeline({ data, height = 250 }: RoundTimelineProps) {
                     background: 'linear-gradient(90deg,rgba(52,72,90,0),#fafafa2f 6%,#fafafa2f 94%,rgba(52,72,90,0))',
                 }} />
 
-                {/* ticks */}
                 {ticks.map((t) => {
                     const L = (t / dur) * 100;
                     return (
@@ -92,7 +90,6 @@ export function RoundTimeline({ data, height = 250 }: RoundTimelineProps) {
                     );
                 })}
 
-                {/* kills */}
                 {placed.map(({ k, lane }, i) => {
                     const off = 40 + lane * 40;
                     const iconTop = k.killerSide === TWO_TEAM_ROLE_IDS.ATTACKER ? mid - off : mid + off;
@@ -123,7 +120,6 @@ export function RoundTimeline({ data, height = 250 }: RoundTimelineProps) {
                     );
                 })}
 
-                {/* plant */}
                 {data.plant && (
                     <>
                         <div className={'absolute w-5 h-5 z-[6] -translate-1/2'}
@@ -145,7 +141,6 @@ export function RoundTimeline({ data, height = 250 }: RoundTimelineProps) {
                     </>
                 )}
 
-                {/* defuse */}
                 {data.defuse && (
                     <>
                         <div className={'absolute w-5 h-5 z-[6] -translate-1/2'}

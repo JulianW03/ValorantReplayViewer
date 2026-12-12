@@ -13,10 +13,8 @@ import {
 } from '@/lib/queries'
 import type { ConfigOverrides, EffectiveConfig, LogLevel, SupportedRegion, SupportedShard } from '@/lib/api'
 import { LOG_LEVELS, SUPPORTED_REGIONS, SUPPORTED_SHARDS } from '@/lib/api'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Checkbox } from '@/components/ui/checkbox'
-
-// ── types ──────────────────────────────────────────────────────────────────
 
 interface FormState {
     // overrides.valorant-api
@@ -68,8 +66,6 @@ const EMPTY_FORM: FormState = {
     valorantSavedEnvVar: '',
     valorantSavedPath: '',
 }
-
-// ── serialisation ─────────────────────────────────────────────────────────
 
 function overridesToForm(overrides: ConfigOverrides | null): FormState {
     if (!overrides) return EMPTY_FORM
@@ -206,8 +202,6 @@ function formToOverrides(form: FormState, effective: EffectiveConfig | undefined
     }) as ConfigOverrides
 }
 
-// ── sub-components ─────────────────────────────────────────────────────────
-
 function FieldRow({ label, description, effective, children }: {
     label: string
     description?: string
@@ -333,8 +327,6 @@ function LogLevelPicker({ value, onChange, disabled }: {
     )
 }
 
-// ── page ───────────────────────────────────────────────────────────────────
-
 export function ConfigPage() {
     const { data: effectiveConfig, isLoading: loadingEffective } = useEffectiveConfig()
     const { data: savedOverrides, isLoading: loadingOverrides } = useConfigOverrides()
@@ -387,7 +379,6 @@ export function ConfigPage() {
     return (
         <div className="flex w-full flex-col gap-4">
 
-            {/* Header */}
             <div className="flex items-center justify-between rounded-lg border border-border bg-card px-5 py-4">
                 <div>
                     <p className="text-sm font-medium">Configuration overrides</p>
@@ -424,7 +415,6 @@ export function ConfigPage() {
                 </div>
             </div>
 
-            {/* Warning */}
             <div className="flex items-start gap-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-5 py-4 text-yellow-400">
                 <Info className="mt-0.5 size-4 shrink-0" />
                 <p className="text-sm font-medium">Only use this if you know exactly what you are doing</p>
@@ -436,7 +426,6 @@ export function ConfigPage() {
                 </div>
             ) : (
                 <>
-                    {/* App */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">App</p>
                         <FieldRow label="Port" description="HTTP port the backend listens on." effective={effPort != null ? String(effPort) : null}>
@@ -459,7 +448,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Logging */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Logging</p>
                         <FieldRow label="Console log levels" description="Levels written to the console. None selected keeps the default."
@@ -483,7 +471,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Valorant API */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Valorant API</p>
                         <FieldRow label="Region" description="Override the detected Valorant region." effective={effRegion ?? null}>
@@ -496,7 +483,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Version read */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Version</p>
                         <FieldRow label="Version override" description="Pin a specific Valorant version string instead of reading it from the client." effective={effVersion ?? null}>
@@ -518,7 +504,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Update check */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Update check</p>
                         <FieldRow label="Check interval (s)" description="Seconds between checks for a new release."
@@ -578,7 +563,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Filepaths */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">File paths</p>
                         <FieldRow label="Riot Games folder" description="Path segments to the Riot Games installation folder.">
@@ -607,7 +591,6 @@ export function ConfigPage() {
                         </FieldRow>
                     </div>
 
-                    {/* Read-only app version info */}
                     <div className="rounded-lg border border-border bg-card px-5 py-2">
                         <p className="py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">App version (read-only)</p>
                         <FieldRow label="Config version" description="Numeric config schema version.">

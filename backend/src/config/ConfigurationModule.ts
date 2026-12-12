@@ -9,8 +9,6 @@ import { ConfigLogger } from '@/config/ConfigLogger';
     providers: [
         ConfigLoader,
         {
-            // Async provider: Nest awaits this during NestFactory.create(),
-            // so nothing downstream can observe an unresolved config.
             provide: SYMBOL_CONFIG,
             useFactory: (loader: ConfigLoader) => loader.getEffectiveConfig(),
             inject: [ConfigLoader],

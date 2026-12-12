@@ -134,7 +134,6 @@ export const TwoTeamDetailsPanel = (
 
     return (
         <div className="border-t border-border/50 px-4 pb-4 pt-3">
-            {/* Meta info */}
             <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                 <span>{formatDate(matchInfo.gameStartMillis)}</span>
                 <span>·</span>

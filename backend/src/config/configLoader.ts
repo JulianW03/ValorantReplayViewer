@@ -24,7 +24,6 @@ export type AppConfig = EnvConfigV1DTO;
 export const InjectConfig = () => Inject(SYMBOL_CONFIG);
 export const InjectAppVersion = () => Inject(SYMBOL_APP_VERSION);
 
-// lodash merges arrays index by index, so overriding ['log', 'error', 'warn'] with ['error'] would yield ['error', 'error', 'warn'].
 const replaceArrays = (_base: unknown, override: unknown) => (Array.isArray(override) ? override : undefined);
 
 const isNotFound = (e: unknown): boolean =>

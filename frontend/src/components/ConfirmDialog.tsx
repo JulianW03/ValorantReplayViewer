@@ -1,6 +1,6 @@
 import type React from 'react'
 import {
-    AlertDialogRoot,
+    AlertDialog,
     AlertDialogTrigger,
     AlertDialogContent,
     AlertDialogHeader,
@@ -30,7 +30,7 @@ export function ConfirmDialog({
     const withoutDescription = description ? {} : { 'aria-describedby': undefined };
 
     return (
-        <AlertDialogRoot>
+        <AlertDialog>
             <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
             <AlertDialogContent {...withoutDescription}>
                 <AlertDialogHeader>
@@ -39,9 +39,9 @@ export function ConfirmDialog({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
+                    <AlertDialogAction variant="destructive" onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
-        </AlertDialogRoot>
+        </AlertDialog>
     )
 }
