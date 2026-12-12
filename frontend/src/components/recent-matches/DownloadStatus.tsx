@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, useId } from 'react';
-import { Check, CheckCircle2, Download, Loader2, VideoOff, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, Download, Loader2, VideoOff, X, XCircle } from 'lucide-react';
 import {
     type DownloadPartsRequest,
     MATCH_PARTS,
@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useMatchPartStates, useRetryDownload, useTriggerDownload } from '@/lib/queries';
+import { useCancelDownload, useMatchPartStates, useRetryDownload, useTriggerDownload } from '@/lib/queries';
 
 type PartSelection = NonNullable<DownloadPartsRequest['parts']>;
 
@@ -183,6 +183,7 @@ export function DownloadStatus({ matchId, matchInfo }: DownloadStatusProps) {
     const { parts, available, missingParts, isTracked, isDownloading } = useMatchPartStates(matchId, matchInfo);
     const trigger = useTriggerDownload();
     const retry = useRetryDownload();
+    const cancel = useCancelDownload();
     const busy = isDownloading || trigger.isPending || retry.isPending;
 
     if (!isTracked) {
@@ -253,7 +254,20 @@ export function DownloadStatus({ matchId, matchInfo }: DownloadStatusProps) {
                         <UnavailablePartRow key={part} part={part} />
                     ),
                 )}
-                {otherMissing.length > 0 && (
+                {isDownloading ? (
+                    <div className="mt-1 border-t pt-2">
+                        <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-full"
+                            disabled={cancel.isPending}
+                            onClick={() => cancel.mutate(matchId)}
+                        >
+                            <X />
+                            Cancel download
+                        </Button>
+                    </div>
+                ) : otherMissing.length > 0 && (
                     <div className="mt-1 border-t pt-2">
                         <Button
                             size="sm"

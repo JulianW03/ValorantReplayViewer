@@ -82,9 +82,10 @@ export class ReplayInjectManagerV2
             );
     }
 
-    onModuleDestroy(): void {
+    async onModuleDestroy(): Promise<void> {
         this.unsubscribeFromSession?.();
         this.unsubscribeFromSession = null;
+        await this.machine.close();
     }
 
     async startInject(matchId: string): Promise<void> {
