@@ -10,9 +10,17 @@ import {
     Post,
     UseGuards,
 } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiBody, ApiNotFoundResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import {
+    ApiAcceptedResponse,
+    ApiBody,
+    ApiNoContentResponse,
+    ApiNotFoundResponse,
+    ApiOkResponse,
+    ApiOperation,
+} from '@nestjs/swagger';
 import { createZodDto, ZodValidationPipe } from 'nestjs-zod';
 import { ReplayManager } from '@/modules/Valorant/ValorantReplays/storage/ReplayManager';
+import { DownloadCanceledError } from '@/modules/Valorant/ValorantReplays/storage/ReplayStorageErrors';
 import { ProductSessionGuard, RequiredProduct } from '@/modules/ProductSessionModule/ProductSessionGuard';
 import {
     type DownloadPartsRequest,
@@ -75,6 +83,21 @@ export class ReplayRemoteController {
         this.startDownload(matchId, true, parts);
     }
 
+    @Post('matches/recent/:matchId/download/cancel')
+    @ApiOperation({
+        summary: 'Cancel replay download',
+        description:
+            'Cancels the running download of a match and waits until it has stopped. Parts that were not stored yet ' +
+            'go back to MISSING. Does nothing when the match is not downloading.',
+    })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiNoContentResponse({ description: 'No download of this match is running anymore.' })
+    async cancelDownload(
+        @Param(new ZodValidationPipe(MatchIdParamSchema)) { matchId }: MatchIdParam,
+    ): Promise<void> {
+        await this.replayManager.cancelDownload(matchId);
+    }
+
     @Get('matches/recent/:matchId/download/state')
     @ApiOperation({
         summary: 'Get download state',
@@ -96,6 +119,10 @@ export class ReplayRemoteController {
         this.replayManager
             .triggerDownload(matchId, ImportFlowIdSchema.enum.MANUAL_DOWNLOAD, retry, parts)
             .catch((e) => {
+                if (e instanceof DownloadCanceledError) {
+                    this.logger.debug(e.message);
+                    return;
+                }
                 this.logger.warn(`Download of match ${matchId} did not complete`, e);
             });
     }

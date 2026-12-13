@@ -1,7 +1,7 @@
 import { LoggerService } from '@nestjs/common';
 import { MachineContext, MarkerEvent, MarkerState } from '@/core/logic/StateMachine';
 import { ReplayManager } from '@/modules/Valorant/ValorantReplays/storage/ReplayManager';
-import { ImportFlowIdSchema, InjectState, InjectStatus } from '@vrv/shared';
+import { ImportFlowIdSchema, InjectState, InjectStatus, MATCH_PARTS } from '@vrv/shared';
 
 export { InjectState, type InjectStatus };
 
@@ -170,7 +170,13 @@ export namespace ReplayStates {
 
         async onEnter(ctx: ReplayContext): Promise<void> {
             try {
-                await ctx.io.triggerDownload(this.replayInjectTarget, ImportFlowIdSchema.enum.INJECTION_PLACEHOLDER, true);
+                await ctx.io.triggerDownload(
+                    this.replayInjectTarget,
+                    ImportFlowIdSchema.enum.INJECTION_PLACEHOLDER,
+                    true,
+                    MATCH_PARTS,
+                    ctx.signal,
+                );
                 if (ctx.signal.aborted) return;
 
                 await ctx.io.moveToValorantDemos(this.replayInjectTarget);

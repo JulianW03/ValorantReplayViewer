@@ -15,7 +15,25 @@ export const withMaxTimeout = <T>(
     ]);
 };
 
-export const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+/**
+ * Built on the global `setTimeout` rather than `node:timers/promises`, so fake timers in tests control it.
+ */
+export const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
+    new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(signal.reason);
+            return;
+        }
+        const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal?.reason);
+        };
+        const timer = setTimeout(() => {
+            signal?.removeEventListener('abort', onAbort);
+            resolve();
+        }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+    });
 
 export class TimeoutError extends Error {
     constructor(message?: string) {

@@ -211,13 +211,13 @@ export type ConnectionState = z.infer<typeof ConnectionStateSchema>
 export interface MatchApiSpec {
     getHistory(startIndex?: number, endIndex?: number): Promise<MatchHistoryEntry[]>;
 
-    getDetails(matchId: string): Promise<RiotMatchApiResponseDTO>;
+    getDetails(matchId: string, signal?: AbortSignal): Promise<RiotMatchApiResponseDTO>;
 }
 
 export interface ReplayApiSpec {
-    getSummary(matchId: string): Promise<ReplaySummary>;
+    getSummary(matchId: string, signal?: AbortSignal): Promise<ReplaySummary>;
 
-    downloadFile(matchId: string): Promise<Buffer>;
+    downloadFile(matchId: string, signal?: AbortSignal): Promise<Buffer>;
 }
 
 export interface MapPerformanceSpec {

@@ -12,6 +12,7 @@ import type { FetchedMatchMetadata } from '@/modules/Valorant/ValorantReplays/re
 import { ReplayDBService } from '@/modules/Valorant/ValorantReplays/storage/db/ReplayDBService';
 import { ReplayDBConnection } from '@/modules/Valorant/ValorantReplays/storage/db/ReplayDBConnection';
 import {
+    DownloadCanceledError,
     IllegalDownloadStateError,
     MatchAlreadyExistsError,
     MatchNotFoundError,
@@ -53,6 +54,10 @@ function metadataWithoutRecordedReplay(): ReplayMetadataV2 {
     const metadata = downloadedMetadata();
     metadata.riotMatchMetadata!.matchMetadata.matchInfo.isReplayRecorded = false;
     return metadata;
+}
+
+function untilAborted(signal: AbortSignal): Promise<never> {
+    return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 }
 
 function unwrap<T>(result: AsyncResult<T, Error>): T {
@@ -326,6 +331,67 @@ describe('ReplayManager', () => {
             await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD, false, ['stats']);
 
             expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: STORED, replay: FAILED } });
+        });
+    });
+
+    describe('canceling a download', () => {
+        const replayInFlight = { parts: { stats: STORED, replay: DOWNLOADING } };
+        const replayCanceled = { parts: { stats: STORED, replay: MISSING } };
+        const replayFile = () => path.join(replaysDir, MATCH_ID, `${MATCH_ID}.vrf`);
+
+        it('stops the replay fetch, keeps the stored stats and lets the replay be downloaded again without a retry', async () => {
+            fetchReplayFile.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+            const canceled = expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow(DownloadCanceledError);
+            await vi.waitFor(() => expect(manager.getKeyView(MATCH_ID)).toEqual(replayInFlight));
+
+            await manager.cancelDownload(MATCH_ID);
+
+            expect(manager.getKeyView(MATCH_ID)).toEqual(replayCanceled);
+            await canceled;
+            expect(fs.existsSync(replayFile())).toBe(false);
+
+            fetchReplayFile.mockResolvedValue(replayBytes);
+            await manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD);
+            expect(manager.getKeyView(MATCH_ID)).toEqual(FULLY_STORED);
+        });
+
+        it('stores nothing and forgets the match when canceled while fetching the match details', async () => {
+            fetchMatchMetadata.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+            const canceled = expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow(DownloadCanceledError);
+            await vi.waitFor(() => {
+                expect(manager.getKeyView(MATCH_ID)).toEqual({ parts: { stats: DOWNLOADING, replay: DOWNLOADING } });
+            });
+
+            await manager.cancelDownload(MATCH_ID);
+
+            await canceled;
+            expect(manager.getKeyView(MATCH_ID)).toBeNull();
+            expect(manager.matchRegistered(MATCH_ID)).toBe(false);
+        });
+
+        it('cancels when the signal handed in by the caller aborts', async () => {
+            fetchReplayFile.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+            const caller = new AbortController();
+            const canceled = expect(
+                manager.triggerDownload(MATCH_ID, INJECTION_PLACEHOLDER, true, undefined, caller.signal),
+            ).rejects.toThrow(DownloadCanceledError);
+            await vi.waitFor(() => expect(manager.getKeyView(MATCH_ID)).toEqual(replayInFlight));
+
+            caller.abort();
+
+            await canceled;
+            expect(manager.getKeyView(MATCH_ID)).toEqual(replayCanceled);
+        });
+
+        it('cancels running downloads on shutdown and waits for them to settle', async () => {
+            fetchReplayFile.mockImplementation((_matchId: string, signal: AbortSignal) => untilAborted(signal));
+            const canceled = expect(manager.triggerDownload(MATCH_ID, MANUAL_DOWNLOAD)).rejects.toThrow(DownloadCanceledError);
+            await vi.waitFor(() => expect(manager.getKeyView(MATCH_ID)).toEqual(replayInFlight));
+
+            await manager.onModuleDestroy();
+
+            expect(manager.getKeyView(MATCH_ID)).toEqual(replayCanceled);
+            await canceled;
         });
     });
 

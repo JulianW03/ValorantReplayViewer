@@ -251,6 +251,8 @@ export const api = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ parts } satisfies DownloadPartsRequest),
             }),
+        cancelDownload: (matchId: string) =>
+            request(`/plugins/replay/remote/matches/recent/${matchId}/download/cancel`, { method: 'POST' }),
         getDownloadState: (matchId: string) =>
             request<DownloadStateDTO | null>(
                 `/plugins/replay/remote/matches/recent/${matchId}/download/state`,

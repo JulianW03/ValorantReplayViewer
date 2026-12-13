@@ -11,6 +11,7 @@ import {
     selectionIncludesQueue,
 } from '@vrv/shared';
 import { SimpleEventBus } from '@/core/events/SimpleEventBus';
+import { TaskScope } from '@/core/concurrency/TaskScope';
 import { onSource } from '@/core/events/adapters/rxjsAdapters';
 import { EventType } from '@/core/events/EventTypes';
 import { KeyValueUpdatedEvent } from '@/core/events/BasicEvent';
@@ -24,7 +25,9 @@ import { ValorantGameSessionManager } from '@/modules/Valorant/ValorantGameSessi
 import { ReplayFetchManager } from '@/modules/Valorant/ValorantReplays/remote/ReplayFetchManager';
 import { ReplayDBService } from '@/modules/Valorant/ValorantReplays/storage/db/ReplayDBService';
 import { ReplayManager } from '@/modules/Valorant/ValorantReplays/storage/ReplayManager';
+import { DownloadCanceledError } from '@/modules/Valorant/ValorantReplays/storage/ReplayStorageErrors';
 import { type AppConfig, InjectConfig } from '@/config/configLoader';
+import { sleep } from '@/utils/PromiseUtils';
 
 const SETTINGS_KEY = 'auto-archive-settings';
 const { SAVING, SAVED, FAILED } = AutoArchiveProgressStateSchema.enum;
@@ -34,11 +37,9 @@ export class ReplayAutoArchiveManager
     implements OnModuleInit, OnModuleDestroy, KeyDataViewable<GUID, AutoArchiveProgress> {
     private readonly logger = new Logger(ReplayAutoArchiveManager.name);
     private readonly progress: IMapDataManager<GUID, AutoArchiveProgress, AutoArchiveProgress>;
-    private readonly initialDelayMs: number;
-    private readonly retryDelaysMs: number[];
-    private readonly pendingAttempts = new Set<NodeJS.Timeout>();
+    private readonly attemptDelaysMs: number[];
+    private readonly scope = new TaskScope();
     private sessionSubscription: Subscription | null = null;
-    private isStopped = false;
 
     constructor(
         @InjectConfig()
@@ -49,8 +50,7 @@ export class ReplayAutoArchiveManager
         private readonly db: ReplayDBService,
     ) {
         const autoArchiveConfig = config.configurations['auto-archive'];
-        this.initialDelayMs = autoArchiveConfig['initial-delay-ms'];
-        this.retryDelaysMs = autoArchiveConfig['retry-delays-ms'];
+        this.attemptDelaysMs = [autoArchiveConfig['initial-delay-ms'], ...autoArchiveConfig['retry-delays-ms']];
 
         const base = new SimpleMapDataManager<GUID, AutoArchiveProgress>();
         this.progress = new EmittingMapDataBehavior(base, eventBus, ReplayAutoArchiveManager.name);
@@ -63,16 +63,15 @@ export class ReplayAutoArchiveManager
 
                 const { key, value } = (event as KeyValueUpdatedEvent<GUID, MatchStatus>).payload;
                 if (value === MatchStatusSchema.enum.ENDED) {
-                    this.scheduleAttempt(key, this.getSettings(), 0, this.initialDelayMs);
+                    this.startArchiving(key, this.getSettings());
                 }
             });
     }
 
-    onModuleDestroy(): void {
-        this.isStopped = true;
+    async onModuleDestroy(): Promise<void> {
         this.sessionSubscription?.unsubscribe();
-        this.pendingAttempts.forEach((attempt) => clearTimeout(attempt));
-        this.pendingAttempts.clear();
+        this.sessionSubscription = null;
+        await this.scope.close();
     }
 
     getKeyView(matchId: GUID): AutoArchiveProgress | null {
@@ -102,36 +101,45 @@ export class ReplayAutoArchiveManager
         return settings;
     }
 
-    private scheduleAttempt(matchId: GUID, settings: AutoArchiveSettings, attempt: number, delayMs: number): void {
-        const timer = setTimeout(() => {
-            this.pendingAttempts.delete(timer);
-            void this.archiveWithRetries(matchId, settings, attempt);
-        }, delayMs);
-        this.pendingAttempts.add(timer);
+    private startArchiving(matchId: GUID, settings: AutoArchiveSettings): void {
+        this.scope
+            .launch((signal) => this.archiveWithRetries(matchId, settings, signal))
+            .catch((e) => {
+                if (!this.scope.isCancelled) {
+                    this.logger.error(`Auto-archive of match ${matchId} stopped unexpectedly.`, e);
+                }
+            });
     }
 
-    private async archiveWithRetries(matchId: GUID, settings: AutoArchiveSettings, attempt: number): Promise<void> {
-        try {
-            await this.archive(matchId, settings);
-            await this.announceSaved(matchId);
-        } catch (e) {
-            if (this.isStopped) {
+    private async archiveWithRetries(matchId: GUID, settings: AutoArchiveSettings, signal: AbortSignal): Promise<void> {
+        for (const [attempt, delayMs] of this.attemptDelaysMs.entries()) {
+            await sleep(delayMs, signal);
+            try {
+                await this.archive(matchId, settings, signal);
+                await this.announceSaved(matchId);
                 return;
-            }
+            } catch (e) {
+                if (signal.aborted) {
+                    return;
+                }
+                if (e instanceof DownloadCanceledError) {
+                    this.logger.debug(`Auto-archive of match ${matchId} was canceled.`);
+                    await this.announceCanceled(matchId);
+                    return;
+                }
 
-            const delay = this.retryDelaysMs[attempt];
-            if (delay === undefined) {
-                this.logger.warn(`Auto-archive of match ${matchId} gave up after ${attempt + 1} attempts.`, e);
-                await this.announceFailed(matchId);
-                return;
+                const nextDelayMs = this.attemptDelaysMs[attempt + 1];
+                if (nextDelayMs === undefined) {
+                    this.logger.warn(`Auto-archive of match ${matchId} gave up after ${attempt + 1} attempts.`, e);
+                    await this.announceFailed(matchId);
+                    return;
+                }
+                this.logger.debug(`Auto-archive of match ${matchId} failed, retrying in ${nextDelayMs}ms.`, e);
             }
-
-            this.logger.debug(`Auto-archive of match ${matchId} failed, retrying in ${delay}ms.`, e);
-            this.scheduleAttempt(matchId, settings, attempt + 1, delay);
         }
     }
 
-    private async archive(matchId: GUID, settings: AutoArchiveSettings): Promise<void> {
+    private async archive(matchId: GUID, settings: AutoArchiveSettings, signal: AbortSignal): Promise<void> {
         const { NONE } = QueueSelectionTypeSchema.enum;
         if (settings.stats.type === NONE && settings.replays.type === NONE) {
             return;
@@ -140,7 +148,7 @@ export class ReplayAutoArchiveManager
             return;
         }
 
-        const metadata = await this.fetchManager.fetchMatchMetadata(matchId);
+        const metadata = await this.fetchManager.fetchMatchMetadata(matchId, signal);
         const { matchInfo } = metadata.riotMatchMetadata.matchMetadata;
         if (isPracticeMatch(matchInfo)) {
             return;
@@ -155,7 +163,7 @@ export class ReplayAutoArchiveManager
         }
 
         this.progress.updateKeyValue(matchId, { state: SAVING });
-        await this.replayManager.archiveMatch(metadata, missing);
+        await this.replayManager.archiveMatch(metadata, missing, signal);
     }
 
     private async announceSaved(matchId: GUID): Promise<void> {
@@ -166,6 +174,15 @@ export class ReplayAutoArchiveManager
         const stored = await this.replayManager.getStoredParts(matchId);
         if (stored) {
             this.progress.updateKeyValue(matchId, { state: SAVED, stored });
+        }
+    }
+
+    private async announceCanceled(matchId: GUID): Promise<void> {
+        const stored = await this.replayManager.getStoredParts(matchId);
+        if (stored?.stats || stored?.replay) {
+            this.progress.updateKeyValue(matchId, { state: SAVED, stored });
+        } else {
+            this.progress.deleteKey(matchId);
         }
     }
 

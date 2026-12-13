@@ -19,6 +19,12 @@ export class ReplayFileMissingError extends Error {
 export class IllegalDownloadStateError extends Error {
 }
 
+export class DownloadCanceledError extends Error {
+    constructor(matchId: string) {
+        super(`Download of match ${matchId} was canceled`);
+    }
+}
+
 export class InvalidReplayArchiveError extends Error {
 }
 
