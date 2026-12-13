@@ -1,9 +1,9 @@
 import { Fragment, useState } from 'react';
 import type { GUID } from '@vrv/shared';
-import { Checkbox } from '@/components/ui/checkbox.tsx';
+import { LabeledCheckbox } from '@/components/LabeledCheckbox.tsx';
 import { type DuelSummary, formatRoundTime, type MatchIndex, type VersusPlayerStats } from '@/lib/versusStats.ts';
 import { KillfeedEntry } from '@/components/advancedDetails/versus/killfeed/KillfeedEntry.tsx';
-import type { Side } from '@/components/advancedDetails/versus/side.ts';
+import type { Side } from '@/components/advancedDetails/players/side.ts';
 
 export function Killfeed({ index, left, duels, onSelectPlayer }: {
     index: MatchIndex;
@@ -18,10 +18,9 @@ export function Killfeed({ index, left, duels, onSelectPlayer }: {
     return (
         <section className={'space-y-3'}>
             <div className={'flex justify-end'}>
-                <label className={'flex items-center gap-2 text-xs text-muted-foreground'}>
-                    <Checkbox checked={showAssists} onCheckedChange={(checked) => setShowAssists(checked === true)} />
+                <LabeledCheckbox checked={showAssists} onCheckedChange={setShowAssists}>
                     Show assists
-                </label>
+                </LabeledCheckbox>
             </div>
 
             {events.length === 0 ? (

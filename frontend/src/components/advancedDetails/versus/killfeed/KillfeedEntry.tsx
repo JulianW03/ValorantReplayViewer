@@ -2,7 +2,7 @@ import { cn } from 'cn';
 import type { GUID } from '@vrv/shared';
 import { displayName, type DuelEvent, type MatchIndex } from '@/lib/versusStats.ts';
 import { useKillSource } from '@/hooks/useKillSource.ts';
-import { AgentIcon } from '@/components/advancedDetails/versus/AgentIcon.tsx';
+import { AgentIcon } from '@/components/advancedDetails/players/AgentIcon.tsx';
 import { AssistGroup } from '@/components/advancedDetails/versus/killfeed/AssistGroup.tsx';
 import { KillSourceIcon } from '@/components/advancedDetails/versus/killfeed/KillSourceIcon.tsx';
 

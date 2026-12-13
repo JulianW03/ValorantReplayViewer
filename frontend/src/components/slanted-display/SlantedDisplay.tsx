@@ -9,7 +9,7 @@ import {
     type FacingDirection,
     FacingDirections,
     type ItemProps,
-} from '@/components/advancedDetails/slantedDisplayTypes.ts';
+} from '@/components/slanted-display/slantedDisplayTypes.ts';
 
 /**
  * Supports a controlled mode (`activeIndex` + `onActiveIndexChange`) and an uncontrolled mode (`defaultActiveIndex`).

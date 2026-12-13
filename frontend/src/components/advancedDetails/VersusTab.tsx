@@ -1,12 +1,11 @@
 import { cn } from 'cn';
 import type { GUID, ReplayMetadataV2 } from '@vrv/shared';
-import { VersusPlayerSelector } from '@/components/advancedDetails/versus/VersusPlayerSelector.tsx';
+import { TeamStripPair } from '@/components/advancedDetails/players/TeamStripPair.tsx';
 import { useVersusSelection } from '@/components/advancedDetails/versus/useVersusSelection.ts';
-import { TeamGradientBackground } from '@/components/advancedDetails/versus/TeamGradientBackground.tsx';
+import { TeamGradientBackground } from '@/components/advancedDetails/players/TeamGradientBackground.tsx';
 import { FightCard } from '@/components/advancedDetails/versus/FightCard.tsx';
 import { Killfeed } from '@/components/advancedDetails/versus/killfeed/Killfeed.tsx';
-
-const BLEED_INTO_PAGE_PADDING = '-mx-6 -mb-6 px-6 pb-6';
+import { BLEED_INTO_PAGE_PADDING } from '@/components/advancedDetails/bleedIntoPagePadding.ts';
 
 export interface VersusTabProps {
     data: ReplayMetadataV2;
@@ -25,7 +24,7 @@ export function VersusTab({ data }: VersusTabProps) {
         <div className={cn('@container relative isolate flex-1', BLEED_INTO_PAGE_PADDING)}>
             <TeamGradientBackground leftTeamId={leftTeam.teamId} rightTeamId={rightTeam.teamId} />
             <div className={'space-y-6'}>
-                <VersusPlayerSelector
+                <TeamStripPair
                     index={index}
                     leftPlayers={leftTeam.players}
                     rightPlayers={rightTeam.players}
@@ -33,6 +32,11 @@ export function VersusTab({ data }: VersusTabProps) {
                     rightId={rightId}
                     onSelectLeft={setLeftId}
                     onSelectRight={setRightId}
+                    center={
+                        <span className={'text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground'}>
+                            vs
+                        </span>
+                    }
                 />
 
                 {left && right && duels && (

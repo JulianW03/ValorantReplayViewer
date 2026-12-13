@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import type { TWO_TEAMS_TEAM_ID } from '@vrv/shared';
-import { TEAM_COLORS } from '@/components/advancedDetails/versus/teamColors.ts';
+import { TEAM_COLORS } from '@/components/advancedDetails/players/teamColors.ts';
 
 const ALPHA = 0.025;
 

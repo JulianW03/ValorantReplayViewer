@@ -1,4 +1,4 @@
-import { type JSX, useState } from 'react';
+import { type JSX, useMemo, useState } from 'react';
 import { groupBy, groupByUnique } from '@/lib/utils.ts';
 import { RoundOverviewTab } from '@/components/match-details/RoundOverviewTab.tsx';
 import { VersusTab } from '@/components/advancedDetails/VersusTab.tsx';
@@ -10,94 +10,26 @@ import {
 } from '@/components/advancedDetails/MatchOverviewHeader.tsx';
 import { type RiotMatchTeam, TWO_TEAM_IDS, type TWO_TEAMS_TEAM_ID } from '@vrv/shared';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select.tsx';
+import {
+    type OverviewTypeOption,
+    OverviewTypeSelector,
+} from '@/components/advancedDetails/OverviewTypeSelector.tsx';
+import { PerformanceTab } from '@/components/advancedDetails/performance/PerformanceTab.tsx';
+import { hasAnyPerformance } from '@/lib/ScoringUtils.ts';
 
 const TABS = {
     ROUND_OVERVIEW: 'RoundOverview',
     VERSUS: 'Versus',
+    PERFORMANCE: 'Performance',
 } as const;
 
 type Tab = typeof TABS[keyof typeof TABS];
 
-const OVERVIEW_TAB_LABELS: Record<Tab, string> = {
-    [TABS.ROUND_OVERVIEW]: 'ROUND OVERVIEW',
-    [TABS.VERSUS]: 'VERSUS',
-};
-
-const OverviewTypeSelector = (
-    {
-        tab,
-        onSelectTab,
-    }: {
-        tab: Tab;
-        onSelectTab: (tab: Tab) => void;
-    },
-) => {
-    const tabs = Object.values(TABS);
-
-    return (
-        <div className={'flex gap-0.5 py-4 px-2'}>
-            {tabs.map((value, index) => {
-                const isActive = tab === value;
-                const isFirst = index === 0;
-                const isLast = index === tabs.length - 1;
-                const clipPath = isFirst
-                    ? 'polygon(0 0, 100% 0, 94% 100%, 0% 100%)'
-                    : isLast
-                        ? 'polygon(6% 0, 100% 0, 100% 100%, 0% 100%)'
-                        : 'polygon(6% 0, 100% 0, 94% 100%, 0% 100%)';
-
-                return (
-                    <div
-                        key={value}
-                        role={'button'}
-                        tabIndex={0}
-                        onClick={() => onSelectTab(value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                onSelectTab(value);
-                            }
-                        }}
-                        style={{
-                            flex: '1 1 0%',
-                            position: 'relative',
-                            clipPath,
-                            background: isActive
-                                ? `linear-gradient(${isLast ? '270deg' : '90deg'}, rgba(255, 70, 85, 0.16), rgba(255, 70, 85, 0.04))`
-                                : 'rgba(255, 255, 255, 0.02)',
-                            padding: isLast ? '9px 22px 9px 0px' : `9px 0px 9px ${isFirst ? 14 : 22}px`,
-                            textAlign: isLast ? 'right' : 'left',
-                            cursor: 'pointer',
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontSize: '11.5px',
-                                fontWeight: isActive ? 700 : 600,
-                                letterSpacing: '0.06em',
-                                color: isActive ? 'rgb(232, 232, 234)' : 'rgba(255, 255, 255, 0.35)',
-                            }}
-                        >
-                            {OVERVIEW_TAB_LABELS[value]}
-                        </span>
-                        {isActive && (
-                            <div
-                                style={{
-                                    position: 'absolute',
-                                    bottom: 0,
-                                    left: isLast ? undefined : 0,
-                                    right: isLast ? 0 : undefined,
-                                    width: '60%',
-                                    height: '2px',
-                                    background: `linear-gradient(${isLast ? '270deg' : '90deg'}, rgb(255, 70, 85), rgba(255, 70, 85, 0.15))`,
-                                }}
-                            />
-                        )}
-                    </div>
-                );
-            })}
-        </div>
-    );
-};
+const TAB_OPTIONS: OverviewTypeOption<Tab>[] = [
+    { value: TABS.ROUND_OVERVIEW, label: 'Round overview' },
+    { value: TABS.VERSUS, label: 'Versus' },
+    { value: TABS.PERFORMANCE, label: 'Performance' },
+];
 
 const TeamPerspectiveSelector = (
     {
@@ -132,7 +64,12 @@ const TeamPerspectiveSelector = (
 const MatchDetailsPage = (): JSX.Element => {
     const { matchId } = useParams<Params>();
     const { data, isLoading, isError } = useMatchMetadata(matchId || '');
-    const [tab, setTab] = useState<Tab>(TABS.ROUND_OVERVIEW);
+    const [selectedTab, setTab] = useState<Tab>(TABS.ROUND_OVERVIEW);
+    const tabOptions = useMemo(() => {
+        const players = data?.riotMatchMetadata?.matchMetadata.players ?? [];
+        return hasAnyPerformance(players) ? TAB_OPTIONS : TAB_OPTIONS.filter((o) => o.value !== TABS.PERFORMANCE);
+    }, [data]);
+    const tab = tabOptions.some((o) => o.value === selectedTab) ? selectedTab : TABS.ROUND_OVERVIEW;
     const [selectedTeam, setSelectedTeam] = useState<TWO_TEAMS_TEAM_ID>(TWO_TEAM_IDS.RED);
 
     if (isLoading) {
@@ -176,37 +113,25 @@ const MatchDetailsPage = (): JSX.Element => {
         return <div>Match details unavailable</div>;
     }
 
-    switch (tab) {
-        case TABS.ROUND_OVERVIEW:
-            return (
-                <>
-                    <MatchOverviewHeader data={matchOverviewHeaderData} />
-                    {!hasHighlightPlayer && (
-                        <TeamPerspectiveSelector
-                            teams={teamsById}
-                            selectedTeam={selectedTeam}
-                            onSelectTeam={setSelectedTeam}
-                        />
-                    )}
-                    <OverviewTypeSelector tab={tab} onSelectTab={setTab} />
-                    <RoundOverviewTab data={data} highlightPlayerUuid={highlightPlayer}
-                                      highlightPlayerTeam={highlightPlayerTeam} /></>
-            );
-        case TABS.VERSUS:
-            return <>
-                <MatchOverviewHeader data={matchOverviewHeaderData} />
-                {!hasHighlightPlayer && (
-                    <TeamPerspectiveSelector
-                        teams={teamsById}
-                        selectedTeam={selectedTeam}
-                        onSelectTeam={setSelectedTeam}
-                    />
-                )}
-                <OverviewTypeSelector tab={tab} onSelectTab={setTab} />
-                <VersusTab data={data} />
-            </>;
-    }
-
+    return (
+        <>
+            <MatchOverviewHeader data={matchOverviewHeaderData} />
+            {!hasHighlightPlayer && (
+                <TeamPerspectiveSelector
+                    teams={teamsById}
+                    selectedTeam={selectedTeam}
+                    onSelectTeam={setSelectedTeam}
+                />
+            )}
+            <OverviewTypeSelector options={tabOptions} value={tab} onChange={setTab} />
+            {tab === TABS.ROUND_OVERVIEW && (
+                <RoundOverviewTab data={data} highlightPlayerUuid={highlightPlayer}
+                                  highlightPlayerTeam={highlightPlayerTeam} />
+            )}
+            {tab === TABS.VERSUS && <VersusTab data={data} />}
+            {tab === TABS.PERFORMANCE && <PerformanceTab data={data} />}
+        </>
+    );
 };
 
 export default MatchDetailsPage;

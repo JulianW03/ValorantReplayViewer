@@ -1,9 +1,9 @@
-import SlantedDisplay from '@/components/advancedDetails/SlantedDisplay.tsx';
-import type { FacingDirection } from '@/components/advancedDetails/slantedDisplayTypes.ts';
-import AgentDisplayComponent from '@/components/advancedDetails/AgentDisplayComponent.tsx';
+import SlantedDisplay from '@/components/slanted-display/SlantedDisplay.tsx';
+import type { FacingDirection } from '@/components/slanted-display/slantedDisplayTypes.ts';
+import AgentDisplayComponent from '@/components/advancedDetails/players/AgentDisplayComponent.tsx';
 import type { GUID, RiotMatchPlayer } from '@vrv/shared';
 import { displayName, type MatchIndex } from '@/lib/versusStats.ts';
-import { PlayerPick } from '@/components/advancedDetails/versus/PlayerPick.tsx';
+import { PlayerPick } from '@/components/advancedDetails/players/PlayerPick.tsx';
 
 export function TeamStrip({ index, players, tilt, gap, tiltTowards, selectedId, onSelect }: {
     index: MatchIndex;
@@ -21,7 +21,7 @@ export function TeamStrip({ index, players, tilt, gap, tiltTowards, selectedId, 
             radius={8}
             tiltTowards={tiltTowards}
             items={players}
-            activeIndex={Math.max(0, players.findIndex((p) => p.subject === selectedId))}
+            activeIndex={players.findIndex((p) => p.subject === selectedId)}
             onActiveIndexChange={(next) => {
                 const player = players[next];
                 if (player) onSelect(player.subject);

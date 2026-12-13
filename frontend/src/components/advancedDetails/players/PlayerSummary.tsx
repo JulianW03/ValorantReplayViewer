@@ -1,10 +1,10 @@
 import { cn } from 'cn';
 import type { VersusPlayerStats } from '@/lib/versusStats.ts';
 import { useAgentRegistry } from '@/lib/queries.ts';
-import { AgentIcon } from '@/components/advancedDetails/versus/AgentIcon.tsx';
-import type { Side } from '@/components/advancedDetails/versus/side.ts';
+import { AgentIcon } from '@/components/advancedDetails/players/AgentIcon.tsx';
+import type { Side } from '@/components/advancedDetails/players/side.ts';
 
-export function FighterSummary({ player, side }: { player: VersusPlayerStats; side: Side }) {
+export function PlayerSummary({ player, side }: { player: VersusPlayerStats; side: Side }) {
     const agent = useAgentRegistry()?.[player.agentId];
     return (
         <div className={cn('flex min-w-0 items-center gap-3', side === 'right' && 'flex-row-reverse text-right')}>

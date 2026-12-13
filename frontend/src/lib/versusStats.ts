@@ -6,8 +6,7 @@ import {
     TWO_TEAM_IDS,
     type TWO_TEAMS_TEAM_ID,
 } from '@vrv/shared';
-import { NamedStatsBlock, NamedStatsBlockSchema } from '@/lib/ScoringUtils.ts';
-import z from 'zod'
+import { type Performance, parsePerformance } from '@/lib/ScoringUtils.ts';
 
 type Match = RiotMatchApiResponseDTO;
 export type RoundResult = Match['roundResults'][number];
@@ -113,7 +112,7 @@ export interface VersusPlayerStats {
     avgSpend: number;
     ultimateCasts: number;
 
-    performance: z.infer<typeof NamedStatsBlock> | null
+    performance: Performance | null
 }
 
 export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayerStats {
@@ -180,11 +179,6 @@ export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayer
     const multiKills = [...killsPerRound.values()];
     const name = displayName(index, subject);
 
-    const optStatsBlock = NamedStatsBlockSchema.safeParse(player.scores);
-    const statsBlock = optStatsBlock.success ? optStatsBlock.data : null;
-
-    console.log(player.scores)
-    console.log(optStatsBlock.error)
 
     return {
         subject,
@@ -223,7 +217,7 @@ export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayer
         avgLoadoutValue: economyRounds === 0 ? 0 : loadoutTotal / economyRounds,
         avgSpend: economyRounds === 0 ? 0 : spendTotal / economyRounds,
         ultimateCasts: player.stats.abilityCasts?.ultimateCasts ?? 0,
-        performance: statsBlock
+        performance: parsePerformance(player.scores) ?? null
     };
 }
 

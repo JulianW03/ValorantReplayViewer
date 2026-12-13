@@ -1,4 +1,4 @@
-import { FacingDirections, type ItemProps } from './slantedDisplayTypes.ts';
+import { FacingDirections, type ItemProps } from '@/components/slanted-display/slantedDisplayTypes.ts';
 import { useAgentRegistry } from '@/lib/queries.ts';
 import type { GUID } from '@vrv/shared';
 

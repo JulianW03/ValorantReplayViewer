@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import type { GUID } from '@vrv/shared';
 import { displayName, type DuelEvent, type MatchIndex } from '@/lib/versusStats.ts';
-import { AgentIcon } from '@/components/advancedDetails/versus/AgentIcon.tsx';
+import { AgentIcon } from '@/components/advancedDetails/players/AgentIcon.tsx';
 
 const AVATAR_REM = 1.25;
 const EXPANDED_GAP_REM = 0.25;

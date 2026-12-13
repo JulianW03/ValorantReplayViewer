@@ -1,9 +1,9 @@
-import { FacingDirections } from '@/components/advancedDetails/slantedDisplayTypes.ts';
 import type { GUID, RiotMatchPlayer } from '@vrv/shared';
 import type { MatchIndex } from '@/lib/versusStats.ts';
-import { TeamStrip } from '@/components/advancedDetails/versus/TeamStrip.tsx';
+import { FacingDirections } from '@/components/slanted-display/slantedDisplayTypes.ts';
+import { TeamStrip } from '@/components/advancedDetails/players/TeamStrip.tsx';
 
-export function VersusPlayerSelector({ index, leftPlayers, rightPlayers, leftId, rightId, onSelectLeft, onSelectRight }: {
+export function TeamStripPair({ index, leftPlayers, rightPlayers, leftId, rightId, onSelectLeft, onSelectRight, center }: {
     index: MatchIndex;
     leftPlayers: RiotMatchPlayer[];
     rightPlayers: RiotMatchPlayer[];
@@ -11,6 +11,7 @@ export function VersusPlayerSelector({ index, leftPlayers, rightPlayers, leftId,
     rightId: GUID | undefined;
     onSelectLeft: (subject: GUID) => void;
     onSelectRight: (subject: GUID) => void;
+    center?: React.ReactNode;
 }) {
     return (
         <div className={'flex aspect-[6] w-full overflow-hidden sm:aspect-[10]'}>
@@ -25,11 +26,7 @@ export function VersusPlayerSelector({ index, leftPlayers, rightPlayers, leftId,
                     onSelect={onSelectLeft}
                 />
             </div>
-            <div
-                className={'flex w-8 items-center justify-center text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground'}
-            >
-                vs
-            </div>
+            <div className={'flex w-8 items-center justify-center'}>{center}</div>
             <div className={'w-full flex-1'}>
                 <TeamStrip
                     index={index}

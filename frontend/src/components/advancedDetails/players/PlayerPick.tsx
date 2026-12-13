@@ -9,7 +9,7 @@ export function PlayerPick({ label, selected, children }: {
         <button
             type={'button'}
             aria-pressed={selected}
-            aria-label={`Compare ${label}`}
+            aria-label={`Select ${label}`}
             className={cn(
                 'h-full w-full cursor-pointer transition duration-200 motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
