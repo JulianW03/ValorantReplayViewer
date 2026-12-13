@@ -6,9 +6,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useDeleteMatch, useUpdateUserMetadata, useUserMetadata } from '@/lib/queries';
 import { API_BASE, ApiError } from '@/lib/api';
 import { cn } from 'cn';
-import { useRelativeTime } from '@/hooks/useRelativeTime';
 import { mapDisplayName, truncateId } from './formatters';
 import { useAppStore } from '@/store/useAppStore';
+import { MatchDate } from '@/components/MatchDate';
 import { OutdatedTag } from '@/components/OutdatedTag';
 import type { ImportFlowId, ReplayMetadataV2 } from '@vrv/shared';
 
@@ -18,7 +18,7 @@ import { ReplayEntryDetails } from './ReplayEntryDetails';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export const GRID_COLS = '6rem 1fr 10rem 8rem 1fr' as const;
+const GRID_COLS = '7rem 6rem 1fr 10rem 8rem 6rem' as const;
 
 export const ReplayRowButtons = {
     INJECT: 'inject',
@@ -75,9 +75,6 @@ export function ReplayEntry({
 
     const matchInfo = replay.riotMatchMetadata?.matchMetadata?.matchInfo;
     const hasMatchData = matchInfo !== undefined;
-
-    const downloadedAt = replay.downloaderMetadata?.downloadedAt;
-    const storedAt = useRelativeTime(downloadedAt || 0);
 
     const mapAsset = useAppStore((s) => (matchInfo?.mapId ? s.mapRegistry?.[matchInfo.mapId] ?? null : null));
 
@@ -182,6 +179,11 @@ export function ReplayEntry({
                 </div>
 
                 <div className="text-xs text-muted-foreground">
+                    {matchInfo?.gameStartMillis ? <MatchDate millis={matchInfo.gameStartMillis} /> : <Fallback />}
+                </div>
+
+                <div className="truncate text-xs text-muted-foreground"
+                     title={playerAlias ? `${playerAlias.gameName}#${playerAlias.tagLine}` : undefined}>
                     {playerAlias ? (
                         <>
                             <span className="font-medium">{playerAlias.gameName}</span>
@@ -192,43 +194,32 @@ export function ReplayEntry({
                     )}
                 </div>
 
-                <div
-                    className="text-xs text-muted-foreground"
-                    title={downloadedAt ? new Date(downloadedAt).toLocaleString() : undefined}
-                >
-                    {downloadedAt ? storedAt : <Fallback />}
+                <div className="flex items-center">
+                    <OutdatedTag matchGameVersion={matchInfo?.gameVersion || null} />
                 </div>
 
-                <div className="flex items-center justify-end">
-                    <div className="flex items-center px-2">
-                        <OutdatedTag matchGameVersion={matchInfo?.gameVersion || null} />
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        {
-                            shownButtons.length !== 0 && (
-                                <ReplayEntryMenu
-                                    replay={replay}
-                                    shownButtons={shownButtons}
-                                    isDeleting={isDeleting}
-                                    downloadHref={downloadHref}
-                                    downloadFilename={`${matchId}.vrp`}
-                                    onEdit={startEditing}
-                                    onDelete={() => deleteMatch(matchId)}
-                                />
-                            )
-                        }
-                        <CollapsibleTrigger asChild>
-                            <Button size="icon-sm" variant="ghost" title="Show match details">
-                                <ChevronLeft
-                                    className={cn(
-                                        'transition-transform duration-150',
-                                        isOpen && '-rotate-90',
-                                    )}
-                                />
-                            </Button>
-                        </CollapsibleTrigger>
-                    </div>
+                <div className="flex items-center justify-end gap-1">
+                    {shownButtons.length !== 0 && (
+                        <ReplayEntryMenu
+                            replay={replay}
+                            shownButtons={shownButtons}
+                            isDeleting={isDeleting}
+                            downloadHref={downloadHref}
+                            downloadFilename={`${matchId}.vrp`}
+                            onEdit={startEditing}
+                            onDelete={() => deleteMatch(matchId)}
+                        />
+                    )}
+                    <CollapsibleTrigger asChild>
+                        <Button size="icon-sm" variant="ghost" title="Show match details">
+                            <ChevronLeft
+                                className={cn(
+                                    'transition-transform duration-150',
+                                    isOpen && '-rotate-90',
+                                )}
+                            />
+                        </Button>
+                    </CollapsibleTrigger>
                 </div>
             </div>
 

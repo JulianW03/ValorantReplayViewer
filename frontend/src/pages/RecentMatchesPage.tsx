@@ -72,7 +72,7 @@ export function RecentMatchesPage() {
                         <div>Map</div>
                         <div>Date</div>
                         <div>Compatibility</div>
-                        <div>Actions</div>
+                        <div className="text-right">Actions</div>
                     </div>
                     {matches.map((match) => (
                         <MatchRow key={match.matchMetadata.matchInfo.matchId} match={match.matchMetadata} />

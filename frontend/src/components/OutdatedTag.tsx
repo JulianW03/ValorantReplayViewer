@@ -1,50 +1,79 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useShippingVersion } from '@/lib/queries';
 import { checkCompatibility, VersionComparisonResult } from '@/lib/VersionUtils.ts';
-import { cn } from 'cn';
 
 interface OutdatedTagProps {
     matchGameVersion: string | null;
 }
 
-const TAGS: Record<VersionComparisonResult, { label: string; className: string; tooltip?: string }> = {
-    [VersionComparisonResult.EXACT_MATCH]: {
-        label: 'Ok',
-        className: 'border-green-500/30 bg-green-500/20 text-green-500',
-    },
-    [VersionComparisonResult.PROBABLY_COMPATIBLE]: {
-        label: 'Outdated',
-        className: 'border-amber-500/30 bg-amber-500/20 text-amber-400',
-        tooltip: 'Older patch, may still work',
-    },
-    [VersionComparisonResult.INCOMPATIBLE]: {
-        label: 'Incompatible',
-        className: 'border-red-500/30 bg-red-500/20 text-red-400',
-        tooltip: 'Likely crashes on inject',
-    },
-    [VersionComparisonResult.UNKNOWN]: {
-        label: 'Unknown',
-        className: 'border-gray-500/30 bg-gray-500/20 text-gray-400',
-    },
-};
-
 export function OutdatedTag({ matchGameVersion }: OutdatedTagProps) {
     const shippingVersion = useShippingVersion();
-    const tag = TAGS[checkCompatibility(shippingVersion, matchGameVersion)];
-    const badge = (
-        <span className={cn('cursor-default rounded-md border px-2 py-0.5 text-xs font-medium', tag.className)}>
-            {tag.label}
-        </span>
-    );
+    const versionCompatibility = checkCompatibility(shippingVersion, matchGameVersion);
 
-    if (!tag.tooltip) {
-        return badge;
+    switch (versionCompatibility) {
+        case VersionComparisonResult.PROBABLY_COMPATIBLE:
+            return (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="cursor-default rounded-md border border-amber-500/30 bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-400">
+                            Outdated
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>
+                            This match was played on an older game version, but may still be compatible.
+                        </p>
+                    </TooltipContent>
+                </Tooltip>
+            );
+
+        case VersionComparisonResult.INCOMPATIBLE:
+            return (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="cursor-default rounded-md border border-red-500/30 bg-red-500/20 px-2 py-0.5 text-xs font-medium text-red-400">
+                            Incompatible
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>
+                            This match was played on a significantly older game version and will very likely lead to a crash when being injected.
+                        </p>
+                    </TooltipContent>
+                </Tooltip>
+            );
+
+        case VersionComparisonResult.UNKNOWN:
+            return (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="cursor-default rounded-md border border-gray-500/30 bg-gray-500/20 px-2 py-0.5 text-xs font-medium text-gray-400">
+                            Unknown
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>
+                            Unable to determine version compatibility for this match game version.
+                        </p>
+                    </TooltipContent>
+                </Tooltip>
+            );
+        case VersionComparisonResult.EXACT_MATCH:
+            return (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="cursor-default rounded-md border border-green-500/30 bg-green-500/20 px-2 py-0.5 text-green-500 text-xs font-medium">
+                            Ok
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>
+                            This match was played on the same game version.
+                        </p>
+                    </TooltipContent>
+                </Tooltip>
+            )
+        default:
+            return null;
     }
-
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>{badge}</TooltipTrigger>
-            <TooltipContent>{tag.tooltip}</TooltipContent>
-        </Tooltip>
-    );
 }

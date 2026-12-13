@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Package, RefreshCw, Upload } from 'lucide-react';
+import { ListClock, Package, RefreshCw, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { queryKeys, useStorageStatus, useStoredMatches } from '@/lib/queries';
@@ -97,7 +97,7 @@ export function SavedReplaysPage() {
                             <p className="text-sm text-muted-foreground">No replays yet</p>
                             <Button variant="outline" size="sm" className="mt-4" asChild>
                                 <Link to="/recent">
-                                    <Clock />
+                                    <ListClock />
                                     Recent Matches
                                 </Link>
                             </Button>

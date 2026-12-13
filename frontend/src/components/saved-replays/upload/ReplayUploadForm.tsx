@@ -77,7 +77,7 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 className={cn(
-                    'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors overflow-hidden',
+                    'flex min-h-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors overflow-hidden',
                     dragOver
                         ? 'border-primary bg-primary/5'
                         : file
@@ -121,12 +121,12 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
 
             {children}
 
-            <label className="flex cursor-pointer items-center gap-3">
+            <label className="flex cursor-pointer items-center gap-3 justify-self-end">
+                <span className="text-sm font-medium">Override if already exists</span>
                 <Checkbox
                     checked={override}
                     onCheckedChange={(v) => setOverride(v === true)}
                 />
-                <p className="text-sm font-medium">Override if already exists</p>
             </label>
 
             {uploadReplay.isError && (

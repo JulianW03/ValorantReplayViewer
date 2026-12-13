@@ -16,25 +16,21 @@ import { RiotMetadataUploadForm } from '@/components/saved-replays/upload/RiotMe
 const UPLOAD_TYPE_OPTIONS: {
     type: ReplayFileType;
     label: string;
-    extension: string;
     icon: typeof FileArchive;
 }[] = [
     {
         type: ReplayFileTypeSchema.enum.package,
         label: 'Full Package',
-        extension: '.vrp',
         icon: FileArchive,
     },
     {
         type: ReplayFileTypeSchema.enum.replayFile,
         label: 'Raw Replay',
-        extension: '.vrf',
         icon: FileVideo,
     },
     {
         type: ReplayFileTypeSchema.enum.riotMetadata,
         label: 'Match JSON',
-        extension: '.json',
         icon: FileJson,
     },
 ];
@@ -66,7 +62,7 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent aria-describedby={undefined}>
+            <DialogContent aria-describedby={undefined} className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Upload Replay</DialogTitle>
                 </DialogHeader>
@@ -90,7 +86,6 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
                             >
                                 <Icon className={cn('size-5', selected ? 'text-primary' : 'text-muted-foreground')} />
                                 <p className="text-xs font-medium">{option.label}</p>
-                                <p className="font-mono text-[0.7rem] text-muted-foreground">{option.extension}</p>
                             </button>
                         );
                     })}
