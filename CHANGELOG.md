@@ -1,21 +1,23 @@
-## Changelog Version 0.11.0
-### Import Flows
-You can now see why/how a replay was imported.
+## Changelog Version 0.12.0
+### Performance
+Saved matches now have a "Performance" tab showing Riot's performance score for every player,
+including how it compares to the score distribution and a per-round breakdown of what
+contributed to it.
+This is a best estimate stat view as Riot's naming scheme here is horrible in the backend.
 
-Currently supported import reasons are:
-
-- "Downloaded manually": You triggered the download manually
-- "Auto-archived": The match data was downloaded due to archiving rules.
-- "Injection Placeholder": The match data was downloaded to facilitate replay injection.
-- "Uploaded": The file was manually uploaded into the application.
+### Versus
+The Versus tab was reworked: pick one player from each team to see how many duels each of
+them won, and a round-by-round killfeed of their fights including the weapon or ability used.
+There may still be issues with agents abilities killing someone because weapons granted by abilities (chamber ult for example) have a weapon id that I cannot look up nicely through Valorant API.
+This might be an issue in the future for new agents.
 
 ### Auto Archive
-You can now automatically archive matches you have played based on the following rules:
-- "All matches": All matches that finish while VRV is connected.
-- "Only selected": All matches whose queue IDs are included in the selected set.
-- "All except selected": All matches whose queue IDs are NOT included in the selected set.
-- "None": No matches are archived. This effectively disables the feature.
+Auto-archive notifications and the Recent Matches list now show a progress ring for the
+stats and replay downloads. This should fix the issue where auto-downloads (or downloads in general)
+would show up as failed even though parts of the download worked.
 
-These options can be configured independently for "stats" (meaning the metadata JSON file) and "replays" (meaning the .vrf replay files).
+### UI
+Some of the UI has been changed to reduce visual clutter and descriptions that weren't really needed.
 
-This feature is disabled by default, so if you don't want to use it, you don't need to change anything!
+### Downloads
+You can now cancel downloads if you feel like they are taking too long.
