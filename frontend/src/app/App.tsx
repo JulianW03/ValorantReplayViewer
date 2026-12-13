@@ -18,12 +18,6 @@ const router = createHashRouter([
         path: "/connect",
         element: <ConnectPage />,
     },
-    ...(import.meta.env.DEV
-        ? [{
-            path: "/playground",
-            lazy: async () => ({ Component: (await import('@/pages/PlaygroundPage')).PlaygroundPage }),
-        }]
-        : []),
     {
         element: <AppShell />,
         children: [
