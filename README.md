@@ -38,10 +38,10 @@ its use may violate Riot Games’ Terms of Service.
 ## Automatic Archiving
 <img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/e48d92e5-7692-4434-91fa-88f67cd18a4b" />
 
-### Match Details
+## Match Details
 <img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/60129f9f-7058-4d02-8804-f997ff1df4b2" />
 
-<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/fe7bfa8c-225d-461f-8159-2e0f9f2eac06" />
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/570d24b7-2299-4c5f-ac3c-e66c130b88e0" />
 
 ### Replay Injection
 <img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/b1040611-086c-493e-b062-364017d689a5" />
