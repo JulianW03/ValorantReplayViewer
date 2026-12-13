@@ -1,7 +1,7 @@
 import { HardDrive, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useSetupStorage, useStorageStatus, useTeardownStorage } from '@/lib/queries'
 import { cn } from 'cn'
 import { formatBytes } from './formatters'
@@ -48,9 +48,8 @@ export function StorageCard() {
                     <ConfirmDialog
                         title="Delete storage?"
                         description={<>
-                            This will permanently delete all{' '}
-                            {storageStatus?.matchCount ?? 0}{' '}
-                            {(storageStatus?.matchCount ?? 0) === 1 ? 'replay' : 'replays'} and remove the storage directory. This action cannot be undone.
+                            All {storageStatus?.matchCount ?? 0}{' '}
+                            {(storageStatus?.matchCount ?? 0) === 1 ? 'replay' : 'replays'} will be permanently deleted.
                         </>}
                         confirmLabel="Delete"
                         onConfirm={() => teardownStorage()}

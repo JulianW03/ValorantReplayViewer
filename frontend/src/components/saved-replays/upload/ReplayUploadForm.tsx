@@ -18,11 +18,6 @@ export interface ReplayUploadFormProps {
     onUploaded: () => void;
 }
 
-/**
- * Shared drop-zone + override + submit UI for a single replay upload type.
- * Each concrete upload type (package/.vrp, raw replay/.vrf, Riot match/.json)
- * wraps this with its own extension, icon, and `buildRequest`.
- */
 export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children, onUploaded }: ReplayUploadFormProps) {
     const [file, setFile] = useState<File | null>(null);
     const [fileError, setFileError] = useState<string | null>(null);
@@ -72,7 +67,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
 
     return (
         <>
-            {/* Drop zone */}
             <div
                 role="button"
                 tabIndex={0}
@@ -83,7 +77,7 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 className={cn(
-                    'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors overflow-hidden',
+                    'flex min-h-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors overflow-hidden',
                     dragOver
                         ? 'border-primary bg-primary/5'
                         : file
@@ -104,7 +98,7 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                         <Icon className="size-7 text-muted-foreground" />
                         <p className="text-sm font-medium overflow-hidden">{file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                            {(file.size / 1024 / 1024).toFixed(1)} MB — click to change
+                            {(file.size / 1024 / 1024).toFixed(1)} MB
                         </p>
                     </>
                 ) : (
@@ -118,7 +112,6 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
                 )}
             </div>
 
-            {/* File type mismatch error */}
             {fileError && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     <AlertCircle className="size-4 shrink-0" />
@@ -128,21 +121,14 @@ export function ReplayUploadForm({ extension, icon: Icon, buildRequest, children
 
             {children}
 
-            {/* Override option */}
-            <label className="flex cursor-pointer items-center gap-3">
+            <label className="flex cursor-pointer items-center gap-3 justify-self-end">
+                <span className="text-sm font-medium">Override if already exists</span>
                 <Checkbox
                     checked={override}
                     onCheckedChange={(v) => setOverride(v === true)}
                 />
-                <div>
-                    <p className="text-sm font-medium">Override if already exists</p>
-                    <p className="text-xs text-muted-foreground">
-                        Replace the stored replay if this match ID is already present.
-                    </p>
-                </div>
             </label>
 
-            {/* Upload error */}
             {uploadReplay.isError && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     <AlertCircle className="size-4 shrink-0" />

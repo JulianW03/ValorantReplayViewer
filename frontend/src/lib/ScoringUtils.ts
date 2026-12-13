@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RiotMatchPlayerScoresSchema } from '@vrv/shared';
+import { type RiotMatchPlayer, RiotMatchPlayerScoresSchema } from '@vrv/shared';
 
 export const IndicatorKind = z.enum(
     [
@@ -38,13 +38,16 @@ export const FightStatsBlock = z.object({
 
 export const SupportStatsBlock = z.object({
     assists: ScoreEntry,
-    // defuses: ScoreEntry,
+    defuses: ScoreEntry,
     plants: ScoreEntry,
     utilityUsage: ScoreEntry
 })
 
+export const PerformanceTier = z.enum(['pass', 'merit', 'distinction']);
+
 export const NamedStatsBlock = z.object({
     totalScore: z.number(),
+    tier: PerformanceTier.optional().nullable(),
     fightStats: FightStatsBlock.optional().nullable(),
     supportStats: SupportStatsBlock.optional().nullable(),
     performanceGraph: GraphDefinition.optional().nullable()
@@ -94,10 +97,10 @@ export const NamedStatsBlockSchema = RiotMatchPlayerScoresSchema
                 value: r.TempValueC ?? 0,
                 indicator: r.TempValueL?.TempValueQ?.assists
             },
-            // defuses: {
-            //     value: r.TempValueJ,
-            //     indicator: r.TempValueL?.TempValueQ?.defuses
-            // },
+            defuses: {
+                value: r.TempValueK ?? 0,
+                indicator: r.TempValueL?.TempValueQ?.defuses
+            },
             plants: {
                 value: r.TempValueE ?? 0,
                 indicator: r.TempValueL?.TempValueQ?.plants
@@ -110,9 +113,20 @@ export const NamedStatsBlockSchema = RiotMatchPlayerScoresSchema
 
         return {
             totalScore: r.TempValueF,
+            tier: r.TempValueL?.TempValueO,
             performanceGraph: performanceGraph,
             fightStats: fightStats,
             supportStats: supportStats
         } as z.infer<typeof NamedStatsBlock>
     })
     .pipe(NamedStatsBlock);
+
+export type Performance = z.infer<typeof NamedStatsBlock>;
+
+export function parsePerformance(scores: unknown): Performance | undefined {
+    const parsed = NamedStatsBlockSchema.safeParse(scores);
+    return parsed.success && typeof parsed.data.totalScore === 'number' ? parsed.data : undefined;
+}
+
+export const hasAnyPerformance = (players: RiotMatchPlayer[]) =>
+    players.some((player) => !player.isObserver && parsePerformance(player.scores) !== undefined);

@@ -5,7 +5,7 @@ import type { ReplayMetadataV2 } from '@vrv/shared';
 
 type DisabledInfo = {
     isDisabled: boolean;
-    tooltip: string;
+    tooltip: string | null;
 };
 
 type GetDisabledInfoParams = {
@@ -26,50 +26,35 @@ const getDisabledInfo = ({
     if (isInjecting) {
         return {
             isDisabled: true,
-            tooltip: 'Injection in progress...',
+            tooltip: 'Injecting…',
         };
     }
 
     if (!hasReplay) {
         return {
             isDisabled: true,
-            tooltip: 'No replay to playback'
-        }
+            tooltip: 'No replay saved',
+        };
     }
 
     if (!sessionAvailable) {
         return {
             isDisabled: true,
-            tooltip: 'No active game session found. Please start Valorant before injecting.',
+            tooltip: 'VALORANT is not running',
         };
     }
 
-    switch (checkCompatibility(currentGameVersion, replayGameVersion)) {
-        case VersionComparisonResult.INCOMPATIBLE:
-            return {
-                isDisabled: true,
-                tooltip: 'Replay game version is not compatible with current Valorant version',
-            };
-
-        case VersionComparisonResult.EXACT_MATCH:
-            return {
-                isDisabled: false,
-                tooltip: 'Inject this replay into the game client',
-            };
-
-        case VersionComparisonResult.PROBABLY_COMPATIBLE:
-            return {
-                isDisabled: false,
-                tooltip: 'Inject this replay into the game client.',
-            };
-
-        case VersionComparisonResult.UNKNOWN:
-        default:
-            return {
-                isDisabled: false,
-                tooltip: 'Unable to determine version compatibility.',
-            };
+    if (checkCompatibility(currentGameVersion, replayGameVersion) === VersionComparisonResult.INCOMPATIBLE) {
+        return {
+            isDisabled: true,
+            tooltip: 'Incompatible with the current patch',
+        };
     }
+
+    return {
+        isDisabled: false,
+        tooltip: null,
+    };
 };
 
 export const useInjectReplay = (replay: ReplayMetadataV2) => {

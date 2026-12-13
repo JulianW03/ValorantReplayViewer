@@ -6,12 +6,6 @@ import { OutputMappingRecomputingMapBehavior } from '@/core/data/behaviors/viewM
 import { KeyDataViewable } from '@/core/data/interfaces/capabilities/KeyDataViewable';
 import { type AppConfig } from '@/config/configLoader';
 
-/**
- * Base for asset resolver managers: fetches a list of entries from the
- * ValorantAssetAPI, rewrites any external resource URL to go through the
- * local asset proxy, and keeps the result queryable by key. Subclasses only
- * need to say how to fetch entries and how to key them.
- */
 export abstract class AssetResolverManager<TId extends PropertyKey, TEntry, TDto = TEntry>
     implements KeyDataViewable<TId, TDto>, OnModuleInit {
     protected readonly manager: IMapDataManager<TId, TEntry, TDto>;
@@ -38,13 +32,19 @@ export abstract class AssetResolverManager<TId extends PropertyKey, TEntry, TDto
         return `http://127.0.0.1:${this.config.configurations.app.port}/api/v1/assets/proxy?url=${encodeURIComponent(externalUrl)}`;
     }
 
-    private overrideProxyResourcesFor(entry: TEntry): TEntry {
-        for (const [key, value] of Object.entries(entry as Record<string, unknown>)) {
-            if (typeof value === 'string' && value.startsWith('http')) {
-                (entry as Record<string, unknown>)[key] = this.proxyAssetUrl(value);
-            }
+    private overrideProxyResourcesFor<T>(value: T): T {
+        if (typeof value === 'string') {
+            return (value.startsWith('http') ? this.proxyAssetUrl(value) : value) as T;
         }
-        return entry;
+        if (Array.isArray(value)) {
+            return value.map((item) => this.overrideProxyResourcesFor(item)) as T;
+        }
+        if (value !== null && typeof value === 'object') {
+            return Object.fromEntries(
+                Object.entries(value).map(([key, nested]) => [key, this.overrideProxyResourcesFor(nested)]),
+            ) as T;
+        }
+        return value;
     }
 
     onModuleInit() {

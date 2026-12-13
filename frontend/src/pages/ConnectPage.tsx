@@ -11,7 +11,6 @@ export function ConnectPage() {
   const { data: isConnected, isLoading, isError } = useIsConnected()
   const { mutate: connect, isPending: isConnecting, error: connectError } = useConnect()
 
-  // Redirect once connected
   useEffect(() => {
     if (isConnected === true) {
       navigate('/saved', { replace: true })
@@ -20,7 +19,6 @@ export function ConnectPage() {
 
   return (
     <div className="relative flex h-screen flex-col items-center justify-center gap-8 p-8">
-      {/* Logo */}
       <div className="flex flex-col items-center gap-3">
         <div className="flex h-20 w-20 items-center justify-center">
           <SimpleLogo className="size-20 text-primary" />
@@ -31,7 +29,6 @@ export function ConnectPage() {
         </div>
       </div>
 
-      {/* Status card */}
       <div className="flex w-full max-w-sm flex-col items-center gap-5 rounded-xl border border-border bg-card px-6 py-6 text-center shadow-sm">
         {isLoading ? (
           <div className="flex flex-col items-center gap-3">
@@ -41,24 +38,14 @@ export function ConnectPage() {
         ) : isError ? (
           <div className="flex flex-col items-center gap-3">
             <ServerOff className="size-6 text-destructive" />
-            <div>
-              <p className="text-sm font-medium">Backend not reachable</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Make sure the VRV backend is running on port 3000.
-              </p>
-            </div>
+            <p className="text-sm font-medium">VRV is not running</p>
             <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
               Retry
             </Button>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4">
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-sm font-medium">Not connected to Riot Client</p>
-              <p className="text-xs text-muted-foreground">
-                Make sure VALORANT or the Riot Client is running, then click Connect.
-              </p>
-            </div>
+            <p className="text-sm font-medium">Not connected to Riot Client</p>
 
             {connectError && (
               <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive">
@@ -74,15 +61,9 @@ export function ConnectPage() {
                   Connecting…
                 </>
               ) : (
-                <>
-                  Connect to Riot Client
-                </>
+                'Connect'
               )}
             </Button>
-
-            <p className="text-xs text-muted-foreground">
-              Checking automatically every 2 seconds…
-            </p>
           </div>
         )}
       </div>

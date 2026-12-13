@@ -128,7 +128,6 @@ export class ReplayInjectManagerV2
         const validPlaceholder = matches.find(
             (entry) => {
                 return entry?.matchMetadata?.matchInfo?.isReplayRecorded === true &&
-                    //Custom Games
                     entry?.matchMetadata?.matchInfo?.provisioningFlowID !== "CustomGame"
             }
         );

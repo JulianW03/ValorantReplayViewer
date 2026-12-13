@@ -55,7 +55,7 @@ function EconomyRow({ row, accent, highlighted }: { row: EconomyPlayerRow; accen
                 src={weapon?.displayIcon ?? undefined}
                 alt={weapon?.displayName ?? 'Melee'}
                 title={weapon?.displayName ?? 'Melee'}
-                className="h-4 w-16 object-contain brightness-150 shrink-0"
+                className="h-4 w-16 -scale-x-100 object-contain brightness-150 shrink-0"
             />
             {armor ? (
                 <img

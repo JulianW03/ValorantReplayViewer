@@ -12,8 +12,7 @@ export function isExternalRoute(url: string | undefined): boolean {
 }
 
 /**
- * CORS headers only stop the browser from reading a response; the request itself still executes.
- * This rejects requests from origins that are not allowed before they reach a handler.
+ * Enforces CORS headers (and that invalid ones don't execute).
  */
 @Injectable()
 export class OriginGuard implements CanActivate {

@@ -87,7 +87,6 @@ export class LockfileParameterAcquisitionStrategy
         return new RiotClientConnectionParameters(numPort, authSecret);
     }
 
-    // We are not managing any state in this strategy, so disconnect is a no-op.
     disconnect(): Promise<void> {
         return Promise.resolve();
     }

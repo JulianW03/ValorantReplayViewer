@@ -29,16 +29,12 @@ export type { InjectState, InjectStatus };
 
 export const API_BASE = LocalLinkResolver.resolve('/api/v1', 'http');
 
-// ---- Match stats (from Riot API via backend cache) ----
-
 
 export type MatchStatsResult =
     | { type: 'PENDING' }
     | { type: 'SUCCESS'; data: RiotMatchMetadata }
     | { type: 'FAILURE'; error: { message: string } }
 
-
-// ---- Configuration ----
 
 export type SupportedRegion = 'na' | 'latam' | 'eu' | 'ap' | 'kr' | 'br';
 export type SupportedShard = 'na' | 'pbe' | 'eu' | 'ap' | 'kr';
@@ -101,8 +97,6 @@ export interface EffectiveConfig {
     };
 }
 
-// ---- HTTP client ----
-
 export class ApiError extends Error {
     readonly status: number;
 
@@ -150,10 +144,6 @@ async function requestWithETag<T>(path: string, options?: RequestInit): Promise<
     return { data: await response.json() as T, etag };
 }
 
-/**
- * Like `request`, but for endpoints that return a bare `text/plain` / `text/html`
- * body rather than JSON (e.g. the game-loop state string). Maps 404 to `null`.
- */
 async function requestText(path: string, options?: RequestInit): Promise<string | null> {
     const response = await fetch(`${API_BASE}${path}`, options);
     if (response.status === 404) {
@@ -172,8 +162,6 @@ async function requestText(path: string, options?: RequestInit): Promise<string 
     const text = await response.text();
     return text.length > 0 ? text : null;
 }
-
-// ---- API ----
 
 export const api = {
     riotClient: {

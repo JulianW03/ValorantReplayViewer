@@ -5,11 +5,6 @@ import { useAppStore } from '@/store/useAppStore';
 import { compareMatchOrder, type GUID, type RiotMatchMetadata } from '@vrv/shared';
 
 /**
- * Keeps the `recentMatches` query cache in sync with `ValorantMatchStatsManager` WS
- * events (fired when a match ends and its stats have been fetched): any match not yet
- * known to the cache is inserted at the position matching its `gameStartMillis`, so
- * newly finished matches show up without polling the REST API.
- *
  * This is a plain module-level subscription rather than a hook — it has no props, no
  * render output, and no per-page lifecycle, so it's registered once here (imported for
  * its side effect in `main.tsx`) instead of being mounted from a component tree.

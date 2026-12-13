@@ -22,7 +22,6 @@ function buildPanelProps(apiData: RiotMatchMetadata) {
         isRanked: apiData.matchMetadata.matchInfo.isRanked,
     };
 
-    // teams comes back nullable from the Riot DTO (bot/coach-only matches, etc.)
     const teams: MinimalMatchTeam[] = (apiData.matchMetadata.teams ?? []).map((team) => ({
         teamId: team.teamId,
         won: team.won,

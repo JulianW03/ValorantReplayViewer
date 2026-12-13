@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, BugPlay, ChevronDown, Clock, HardDrive, RefreshCw, Settings } from 'lucide-react';
+import { Archive, BugPlay, ChevronDown, HardDrive, ListClock, RefreshCw, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
     Sidebar,
@@ -33,7 +33,7 @@ const libraryNavItems = [
 ];
 
 const valorantNavItems = [
-    { title: 'Recent Matches', path: '/recent', icon: Clock },
+    { title: 'Recent Matches', path: '/recent', icon: ListClock },
     { title: 'Injector', path: '/injector', icon: BugPlay },
 ];
 

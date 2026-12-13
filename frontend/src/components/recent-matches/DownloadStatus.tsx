@@ -1,5 +1,5 @@
-import { type ReactElement, type ReactNode, useId } from 'react';
-import { Check, CheckCircle2, Download, Loader2, VideoOff, X, XCircle } from 'lucide-react';
+import type { ReactElement, ReactNode } from 'react';
+import { CheckCircle2, Download, Loader2, VideoOff, X, XCircle } from 'lucide-react';
 import {
     type DownloadPartsRequest,
     MATCH_PARTS,
@@ -9,6 +9,7 @@ import {
     type RiotMatchInfo,
     selectedParts,
 } from '@vrv/shared';
+import { MatchPartsRing } from '@/components/MatchPartsRing';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,15 +22,12 @@ const PART_LABELS: Record<MatchPart, string> = {
     replay: 'Replay',
 };
 
-const STATE_STYLES: Record<PartDownloadState, { label: string; stroke: string }> = {
-    MISSING: { label: 'Not downloaded', stroke: 'stroke-muted-foreground/40' },
-    DOWNLOADING: { label: 'Downloading', stroke: 'stroke-primary animate-pulse' },
-    STORED: { label: 'Stored', stroke: 'stroke-green-500' },
-    FAILED: { label: 'Failed', stroke: 'stroke-destructive' },
+const STATE_LABELS: Record<PartDownloadState, string> = {
+    MISSING: 'Not downloaded',
+    DOWNLOADING: 'Downloading',
+    STORED: 'Stored',
+    FAILED: 'Failed',
 };
-
-const RING_RADIUS = 8;
-const RING_GAP = 2;
 
 function stateOf(states: MatchPartStates | undefined, part: MatchPart): PartDownloadState {
     return states?.[part] ?? PartDownloadState.MISSING;
@@ -41,56 +39,6 @@ function Hint({ content, children }: { content: ReactNode; children: ReactElemen
             <TooltipTrigger asChild>{children}</TooltipTrigger>
             <TooltipContent>{content}</TooltipContent>
         </Tooltip>
-    );
-}
-
-/**
- * The gaps are cut by a mask of straight strips rather than left out of the dash pattern: a gap in the dash pattern
- * is a wedge whose edges spread apart toward the outside of the ring, a strip keeps them parallel.
- */
-function StatusRing({ states }: { states: PartDownloadState[] }) {
-    const maskId = useId();
-    const span = 100 / states.length;
-    const isSplit = states.length > 1;
-
-    return (
-        <svg viewBox="0 0 20 20" className="size-5 -rotate-90" aria-hidden="true">
-            {isSplit && (
-                <mask id={maskId}>
-                    <rect width={20} height={20} fill="white" />
-                    {states.map((_, index) => {
-                        const angle = (index / states.length) * 2 * Math.PI;
-                        return (
-                            <line
-                                key={index}
-                                x1={10}
-                                y1={10}
-                                x2={10 + 10 * Math.cos(angle)}
-                                y2={10 + 10 * Math.sin(angle)}
-                                stroke="black"
-                                strokeWidth={RING_GAP}
-                            />
-                        );
-                    })}
-                </mask>
-            )}
-            <g mask={isSplit ? `url(#${maskId})` : undefined}>
-                {states.map((state, index) => (
-                    <circle
-                        key={index}
-                        cx={10}
-                        cy={10}
-                        r={RING_RADIUS}
-                        pathLength={100}
-                        fill="none"
-                        strokeWidth={2.5}
-                        strokeDasharray={`${span} ${100 - span}`}
-                        strokeDashoffset={-index * span}
-                        className={STATE_STYLES[state].stroke}
-                    />
-                ))}
-            </g>
-        </svg>
     );
 }
 
@@ -123,7 +71,7 @@ function PartStateIcon({ part, state, busy, onDownload }: PartStateIconProps) {
             );
         case PartDownloadState.FAILED:
             return (
-                <Hint content={<div>Something went wrong<br />Click to retry the download</div>}>
+                <Hint content="Retry">
                     <Button
                         size="icon-sm"
                         variant="ghost"
@@ -209,7 +157,7 @@ export function DownloadStatus({ matchId, matchInfo }: DownloadStatusProps) {
 
     const shownParts = selectedParts(available);
     const states = shownParts.map((part) => stateOf(parts, part));
-    const summary = shownParts.map((part, index) => `${PART_LABELS[part]}: ${STATE_STYLES[states[index]].label}`);
+    const summary = shownParts.map((part, index) => `${PART_LABELS[part]}: ${STATE_LABELS[states[index]]}`);
     const [firstMissing, ...otherMissing] = missingParts;
 
     return (
@@ -218,16 +166,9 @@ export function DownloadStatus({ matchId, matchInfo }: DownloadStatusProps) {
                 <Button
                     size="icon-sm"
                     variant="ghost"
-                    className="relative"
                     aria-label={`Download status. ${summary.join(', ')}`}
                 >
-                    <StatusRing states={states} />
-                    {states.every((state) => state === PartDownloadState.STORED) && (
-                        <Check className="absolute size-2.5 text-green-500" strokeWidth={3} />
-                    )}
-                    {states.includes(PartDownloadState.FAILED) && (
-                        <span className="absolute text-[10px] leading-none font-bold text-destructive">!</span>
-                    )}
+                    <MatchPartsRing states={states} />
                 </Button>
             </PopoverTrigger>
             <PopoverContent

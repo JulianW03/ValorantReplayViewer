@@ -3,7 +3,6 @@ import { FileArchive, FileJson, FileVideo } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
@@ -17,25 +16,21 @@ import { RiotMetadataUploadForm } from '@/components/saved-replays/upload/RiotMe
 const UPLOAD_TYPE_OPTIONS: {
     type: ReplayFileType;
     label: string;
-    description: string;
     icon: typeof FileArchive;
 }[] = [
     {
         type: ReplayFileTypeSchema.enum.package,
         label: 'Full Package',
-        description: 'VRV Replay Package',
         icon: FileArchive,
     },
     {
         type: ReplayFileTypeSchema.enum.replayFile,
         label: 'Raw Replay',
-        description: 'Valorant Replay File',
         icon: FileVideo,
     },
     {
         type: ReplayFileTypeSchema.enum.riotMetadata,
         label: 'Match JSON',
-        description: 'Raw Riot match response',
         icon: FileJson,
     },
 ];
@@ -67,15 +62,11 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
+            <DialogContent aria-describedby={undefined} className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Upload Replay</DialogTitle>
-                    <DialogDescription>
-                        Choose what you're importing, then select the matching file.
-                    </DialogDescription>
                 </DialogHeader>
 
-                {/* Upload type selector */}
                 <div className="grid grid-cols-3 gap-2">
                     {UPLOAD_TYPE_OPTIONS.map((option) => {
                         const Icon = option.icon;
@@ -95,7 +86,6 @@ export function UploadReplayDialog({ children }: { children: ReactNode }) {
                             >
                                 <Icon className={cn('size-5', selected ? 'text-primary' : 'text-muted-foreground')} />
                                 <p className="text-xs font-medium">{option.label}</p>
-                                <p className="text-[0.7rem] text-muted-foreground">{option.description}</p>
                             </button>
                         );
                     })}

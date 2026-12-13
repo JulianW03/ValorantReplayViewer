@@ -6,8 +6,7 @@ import {
     TWO_TEAM_IDS,
     type TWO_TEAMS_TEAM_ID,
 } from '@vrv/shared';
-import { NamedStatsBlock, NamedStatsBlockSchema } from '@/lib/ScoringUtils.ts';
-import z from 'zod'
+import { type Performance, parsePerformance } from '@/lib/ScoringUtils.ts';
 
 type Match = RiotMatchApiResponseDTO;
 export type RoundResult = Match['roundResults'][number];
@@ -21,10 +20,6 @@ export interface ShotBreakdown {
 
 export const shotTotal = (s: ShotBreakdown): number => s.head + s.body + s.leg;
 export const headshotRate = (s: ShotBreakdown): number => (shotTotal(s) === 0 ? 0 : s.head / shotTotal(s));
-
-// ---------------------------------------------------------------------------
-// Index
-// ---------------------------------------------------------------------------
 
 export interface MatchIndex {
     match: Match;
@@ -79,10 +74,6 @@ export const displayName = (index: MatchIndex, subject: GUID): { gameName: strin
     };
 };
 
-// ---------------------------------------------------------------------------
-// Aggregate stats
-// ---------------------------------------------------------------------------
-
 export interface VersusPlayerStats {
     subject: GUID;
     teamId: TWO_TEAMS_TEAM_ID;
@@ -121,7 +112,7 @@ export interface VersusPlayerStats {
     avgSpend: number;
     ultimateCasts: number;
 
-    performance: z.infer<typeof NamedStatsBlock> | null
+    performance: Performance | null
 }
 
 export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayerStats {
@@ -188,11 +179,6 @@ export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayer
     const multiKills = [...killsPerRound.values()];
     const name = displayName(index, subject);
 
-    const optStatsBlock = NamedStatsBlockSchema.safeParse(player.scores);
-    const statsBlock = optStatsBlock.success ? optStatsBlock.data : null;
-
-    console.log(player.scores)
-    console.log(optStatsBlock.error)
 
     return {
         subject,
@@ -231,13 +217,9 @@ export function buildPlayerStats(index: MatchIndex, subject: GUID): VersusPlayer
         avgLoadoutValue: economyRounds === 0 ? 0 : loadoutTotal / economyRounds,
         avgSpend: economyRounds === 0 ? 0 : spendTotal / economyRounds,
         ultimateCasts: player.stats.abilityCasts?.ultimateCasts ?? 0,
-        performance: statsBlock
+        performance: parsePerformance(player.scores) ?? null
     };
 }
-
-// ---------------------------------------------------------------------------
-// Duels
-// ---------------------------------------------------------------------------
 
 export type DuelKind = 'direct' | 'assisted';
 
@@ -250,8 +232,10 @@ export interface DuelEvent {
     loser: GUID;
     /** The player who actually landed the kill — differs from `winner` on assisted duels. */
     killer: GUID;
+    victim: GUID;
+    assistants: GUID[];
     damageType: string;
-    weaponId?: string | null;
+    damageItem?: string | null;
 }
 
 export interface HeadToHeadDamage {
@@ -321,8 +305,10 @@ export function buildDuelSummary(index: MatchIndex, aId: GUID, bId: GUID): DuelS
                 winner,
                 loser,
                 killer: kill.killer,
+                victim: kill.victim,
+                assistants: kill.assistants ?? [],
                 damageType: kill.finishingDamage?.damageType ?? 'Unknown',
-                weaponId: kill.finishingDamage?.damageItem,
+                damageItem: kill.finishingDamage?.damageItem,
             });
 
             const side = winner === aId ? a : b;

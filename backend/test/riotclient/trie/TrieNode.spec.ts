@@ -52,7 +52,6 @@ describe('TrieNode', () => {
             const path = parsePatternString('/users/{id}/profile');
             const node = root.resolveOrAdd(path);
             expect(node).not.toBe(root);
-            // Same path resolves to the same node
             expect(root.resolveOrAdd(path)).toBe(node);
         });
     });
@@ -126,8 +125,7 @@ describe('TrieNode', () => {
         it('nulls out state after completion', () => {
             root.resolveOrAdd(parsePatternString('/foo'));
             root.complete();
-            // After complete, static map and matching child should be null
-            // (accessing internals only to verify cleanup)
+            // Accessing internals only to verify cleanup.
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const states = (root as any).states;
             expect(states[PATH_TYPE.STATIC]).toBeNull();

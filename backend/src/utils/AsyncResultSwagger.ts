@@ -2,7 +2,6 @@ import { ApiProperty, getSchemaPath } from '@nestjs/swagger';
 import { InternalServerErrorException } from '@nestjs/common';
 import { AsyncResult, AsyncResultType, Failure, Pending, Success } from '@vrv/shared';
 
-// Apply decorators without modifying the core classes
 ApiProperty({
     enum: AsyncResultType,
     enumName: 'AsyncResultType',

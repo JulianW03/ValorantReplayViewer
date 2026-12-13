@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { Archive, BugPlay, ChevronLeft, Download, type LucideIcon, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useDeleteMatch, useUpdateUserMetadata, useUserMetadata } from '@/lib/queries';
 import { API_BASE, ApiError } from '@/lib/api';
 import { cn } from 'cn';
-import { useRelativeTime } from '@/hooks/useRelativeTime';
 import { mapDisplayName, truncateId } from './formatters';
 import { useAppStore } from '@/store/useAppStore';
+import { MatchDate } from '@/components/MatchDate';
 import { OutdatedTag } from '@/components/OutdatedTag';
 import type { ImportFlowId, ReplayMetadataV2 } from '@vrv/shared';
 
@@ -17,9 +18,7 @@ import { ReplayEntryDetails } from './ReplayEntryDetails';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Shared grid layout — applied to both the header row and each entry's
-// summary row so columns stay aligned. Columns: queue | map | player | stored | status+controls
-export const GRID_COLS = '6rem 1fr 10rem 8rem 1fr' as const;
+const GRID_COLS = '7rem 6rem 1fr 10rem 8rem 6rem' as const;
 
 export const ReplayRowButtons = {
     INJECT: 'inject',
@@ -37,15 +36,27 @@ interface ReplayEntryProps {
     defaultExpanded?: boolean;
 }
 
-const IMPORT_FLOW_LABELS: Record<ImportFlowId, string> = {
-    MANUAL_DOWNLOAD: 'Downloaded manually',
-    AUTO_ARCHIVE: 'Auto-archived',
-    INJECTION_PLACEHOLDER: 'Injection Placeholder',
-    FILE_UPLOAD: 'Uploaded',
+const IMPORT_FLOWS: Record<ImportFlowId, { icon: LucideIcon; label: string }> = {
+    MANUAL_DOWNLOAD: { icon: Download, label: 'Downloaded' },
+    AUTO_ARCHIVE: { icon: Archive, label: 'Auto-archived' },
+    INJECTION_PLACEHOLDER: { icon: BugPlay, label: 'Saved during injection' },
+    FILE_UPLOAD: { icon: Upload, label: 'Uploaded' },
 };
 
-// Small helper so every "we don't have this piece of data" case renders
-// the same way instead of each field inventing its own placeholder.
+function ImportFlowIcon({ flowId }: { flowId: ImportFlowId }) {
+    const { icon: Icon, label } = IMPORT_FLOWS[flowId];
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <span className="ml-auto shrink-0 text-muted-foreground" aria-label={label}>
+                    <Icon className="size-3.5" />
+                </span>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+    );
+}
+
 function Fallback({ label = '—' }: { label?: string }) {
     return <span className="text-muted-foreground/50">{label}</span>;
 }
@@ -64,9 +75,6 @@ export function ReplayEntry({
 
     const matchInfo = replay.riotMatchMetadata?.matchMetadata?.matchInfo;
     const hasMatchData = matchInfo !== undefined;
-
-    const downloadedAt = replay.downloaderMetadata?.downloadedAt;
-    const storedAt = useRelativeTime(downloadedAt || 0);
 
     const mapAsset = useAppStore((s) => (matchInfo?.mapId ? s.mapRegistry?.[matchInfo.mapId] ?? null : null));
 
@@ -134,14 +142,9 @@ export function ReplayEntry({
                         ))}
                     </div>
                 ) : null}
-                {replay.importFlowId && (
-                    <Badge variant="outline" className="ml-auto shrink-0 text-[10px] font-normal text-muted-foreground">
-                        {IMPORT_FLOW_LABELS[replay.importFlowId]}
-                    </Badge>
-                )}
+                {replay.importFlowId && <ImportFlowIcon flowId={replay.importFlowId} />}
             </div>
 
-            {/* Summary row */}
             <div
                 className="relative isolate grid items-center gap-3 px-4 py-5 text-sm"
                 style={{ gridTemplateColumns: GRID_COLS }}
@@ -170,16 +173,17 @@ export function ReplayEntry({
                     )}
                 </div>
 
-                {/* Map */}
                 <div className="truncate text-xs text-muted-foreground"
                      title={mapAsset?.displayName ?? matchInfo?.mapId}>
-                    {hasMatchData ? (mapAsset?.displayName ?? mapDisplayName(matchInfo!.mapId)) : (
-                        <span className="text-muted-foreground/50 italic">No match data</span>
-                    )}
+                    {hasMatchData ? (mapAsset?.displayName ?? mapDisplayName(matchInfo!.mapId)) : <Fallback />}
                 </div>
 
-                {/* Player */}
                 <div className="text-xs text-muted-foreground">
+                    {matchInfo?.gameStartMillis ? <MatchDate millis={matchInfo.gameStartMillis} /> : <Fallback />}
+                </div>
+
+                <div className="truncate text-xs text-muted-foreground"
+                     title={playerAlias ? `${playerAlias.gameName}#${playerAlias.tagLine}` : undefined}>
                     {playerAlias ? (
                         <>
                             <span className="font-medium">{playerAlias.gameName}</span>
@@ -190,46 +194,32 @@ export function ReplayEntry({
                     )}
                 </div>
 
-                {/* Stored at */}
-                <div
-                    className="text-xs text-muted-foreground"
-                    title={downloadedAt ? new Date(downloadedAt).toLocaleString() : undefined}
-                >
-                    {downloadedAt ? storedAt : <Fallback />}
+                <div className="flex items-center">
+                    <OutdatedTag matchGameVersion={matchInfo?.gameVersion || null} />
                 </div>
 
-                {/* Status + controls — paired in one cell, mirroring the mockup's
-                    "label on the left, icon cluster on the right" last column. */}
-                <div className="flex items-center justify-end">
-                    <div className="flex items-center px-2">
-                        <OutdatedTag matchGameVersion={matchInfo?.gameVersion || null} />
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        {
-                            shownButtons.length !== 0 && (
-                                <ReplayEntryMenu
-                                    replay={replay}
-                                    shownButtons={shownButtons}
-                                    isDeleting={isDeleting}
-                                    downloadHref={downloadHref}
-                                    downloadFilename={`${matchId}.vrp`}
-                                    onEdit={startEditing}
-                                    onDelete={() => deleteMatch(matchId)}
-                                />
-                            )
-                        }
-                        <CollapsibleTrigger asChild>
-                            <Button size="icon-sm" variant="ghost" title="Show match details">
-                                <ChevronLeft
-                                    className={cn(
-                                        'transition-transform duration-150',
-                                        isOpen && '-rotate-90',
-                                    )}
-                                />
-                            </Button>
-                        </CollapsibleTrigger>
-                    </div>
+                <div className="flex items-center justify-end gap-1">
+                    {shownButtons.length !== 0 && (
+                        <ReplayEntryMenu
+                            replay={replay}
+                            shownButtons={shownButtons}
+                            isDeleting={isDeleting}
+                            downloadHref={downloadHref}
+                            downloadFilename={`${matchId}.vrp`}
+                            onEdit={startEditing}
+                            onDelete={() => deleteMatch(matchId)}
+                        />
+                    )}
+                    <CollapsibleTrigger asChild>
+                        <Button size="icon-sm" variant="ghost" title="Show match details">
+                            <ChevronLeft
+                                className={cn(
+                                    'transition-transform duration-150',
+                                    isOpen && '-rotate-90',
+                                )}
+                            />
+                        </Button>
+                    </CollapsibleTrigger>
                 </div>
             </div>
 

@@ -71,9 +71,6 @@ describe('MatchHistoryManager', () => {
         vi.clearAllMocks();
     });
 
-    // ---------------------------------------------------------------------
-    // match stats emissions -> match history (via event subscription)
-    // ---------------------------------------------------------------------
     describe('match stats drive match history', () => {
         it('adds a match to history once its stats become available', async () => {
             eventSubject.next(statsSuccess('match-1'));
@@ -113,7 +110,7 @@ describe('MatchHistoryManager', () => {
 
         it('places a newly-available match before matches already loaded from history', async () => {
             riot.matches.getHistory.mockResolvedValue([makeMatch('old-1', 100)]);
-            await manager.getMatchIdsAfter(null, 10); // loads old-1
+            await manager.getMatchIdsAfter(null, 10);
 
             eventSubject.next(statsSuccess('new-1'));
 
@@ -123,7 +120,7 @@ describe('MatchHistoryManager', () => {
 
         it('does not reorder a match already loaded from history when its stats arrive', async () => {
             riot.matches.getHistory.mockResolvedValue([makeMatch('a', 300), makeMatch('b', 200)]);
-            await manager.getMatchIdsAfter(null, 10); // loads a, b
+            await manager.getMatchIdsAfter(null, 10);
 
             eventSubject.next(statsSuccess('b'));
 
@@ -173,9 +170,6 @@ describe('MatchHistoryManager', () => {
         });
     });
 
-    // ---------------------------------------------------------------------
-    // account uuid change -> state reset (via event subscription)
-    // ---------------------------------------------------------------------
     describe('account uuid change resets state', () => {
         function pushUuid(uuid: string | null) {
             eventSubject.next({
@@ -243,9 +237,6 @@ describe('MatchHistoryManager', () => {
         });
     });
 
-    // ---------------------------------------------------------------------
-    // loadMore / doLoadMore (exercised through getMatchIdsAfter(null, ...))
-    // ---------------------------------------------------------------------
     describe('loading match history from Riot', () => {
         it('requests the correct offset range and sorts results by GameStartTime desc', async () => {
             riot.matches.getHistory.mockResolvedValue([
@@ -267,7 +258,7 @@ describe('MatchHistoryManager', () => {
             // very shortfall-triggered load this test is meant to exercise.
             const seedPage = Array.from({ length: 20 }, (_, i) => makeMatch(`seed${i}`, 1000 - i));
             riot.matches.getHistory.mockResolvedValueOnce(seedPage);
-            await manager.getMatchIdsAfter(null, 20); // seeds seed0..seed19 (in that order)
+            await manager.getMatchIdsAfter(null, 20);
 
             // Asking after the *last* seeded match creates a genuine shortfall,
             // which triggers a second loadMore() call.
@@ -315,9 +306,6 @@ describe('MatchHistoryManager', () => {
         });
     });
 
-    // ---------------------------------------------------------------------
-    // getMatchIdsAfter
-    // ---------------------------------------------------------------------
     describe('getMatchIdsAfter', () => {
         it('returns [] when afterMatchId is unknown', async () => {
             const ids = await manager.getMatchIdsAfter('unknown-id', 10);
@@ -331,7 +319,7 @@ describe('MatchHistoryManager', () => {
                 makeMatch('b', 200),
                 makeMatch('c', 100),
             ]);
-            await manager.getMatchIdsAfter(null, 10); // seeds a,b,c
+            await manager.getMatchIdsAfter(null, 10);
             riot.matches.getHistory.mockClear();
 
             const ids = await manager.getMatchIdsAfter('a', 2);
@@ -344,7 +332,7 @@ describe('MatchHistoryManager', () => {
             riot.matches.getHistory.mockResolvedValueOnce(
                 Array.from({ length: 20 }, (_, i) => makeMatch(`seed${i}`, i)),
             );
-            await manager.getMatchIdsAfter(null, 20); // fills 20, not exhausted (page.length === count)
+            await manager.getMatchIdsAfter(null, 20);
 
             riot.matches.getHistory.mockResolvedValueOnce(
                 Array.from({ length: 20 }, (_, i) => makeMatch(`more${i}`, 100 + i)),
@@ -365,9 +353,6 @@ describe('MatchHistoryManager', () => {
         });
     });
 
-    // ---------------------------------------------------------------------
-    // getMatchDataAfter
-    // ---------------------------------------------------------------------
     describe('getMatchDataAfter', () => {
         it('resolves ids then delegates to stats.getBestEffortBatchedResult with a 5s timeout', async () => {
             riot.matches.getHistory.mockResolvedValue([makeMatch('a', 100)]);
@@ -377,9 +362,6 @@ describe('MatchHistoryManager', () => {
         });
     });
 
-    // ---------------------------------------------------------------------
-    // getMatchIdsBefore / getMatchDataBefore
-    // ---------------------------------------------------------------------
     describe('getMatchIdsBefore', () => {
         beforeEach(async () => {
             riot.matches.getHistory.mockResolvedValue([
@@ -388,7 +370,7 @@ describe('MatchHistoryManager', () => {
                 makeMatch('c', 200),
                 makeMatch('d', 100),
             ]);
-            await manager.getMatchIdsAfter(null, 10); // seeds a,b,c,d in that order
+            await manager.getMatchIdsAfter(null, 10);
         });
 
         it('returns [] when beforeMatchId is unknown', async () => {

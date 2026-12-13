@@ -22,8 +22,6 @@ import type { ReplayImportRequest } from '@vrv/shared';
 import type { UserMetadataPatch } from '@vrv/shared';
 import type { AutoArchiveSettings } from '@vrv/shared';
 
-// ---- Query keys ----
-
 export const queryKeys = {
     isConnected: ['isConnected'] as const,
     playerAlias: ['playerAlias'] as const,
@@ -50,8 +48,6 @@ export const queryKeys = {
     socialPresenceRegistry: ['socialPresenceRegistry'] as const,
     updateStatus: ['updateStatus'] as const,
 } as const;
-
-// ---- Riot Client ----
 
 export function useIsConnected() {
     return useQuery({
@@ -109,8 +105,6 @@ export function useConnect() {
     });
 }
 
-// ---- Storage ----
-
 export function useStorageStatus() {
     return useQuery({
         queryKey: queryKeys.storageStatus,
@@ -152,8 +146,6 @@ export function useTeardownStorage() {
         },
     });
 }
-
-// ---- Stored matches ----
 
 export const STORED_MATCHES_PAGE_SIZE = 10;
 
@@ -212,8 +204,6 @@ export function useUpdateUserMetadata() {
     });
 }
 
-// ---- Recent matches ----
-
 // Backend caps `matchHistory.getRecentMatches` at 20 per page (GetRecentMatchesDto).
 export const RECENT_MATCHES_PAGE_SIZE = 15;
 
@@ -232,12 +222,6 @@ function seedMatchStatsCache(matches: RiotMatchMetadata[]) {
     }
 }
 
-/**
- * Infinite, cursor-paginated match history. Each page is fetched using the oldest
- * match id of the previous page as the `after` cursor; the first page has no cursor.
- * A page shorter than the page size (including an empty page) means the end of the
- * remote history has been reached.
- */
 export function useRecentMatches() {
     return useInfiniteQuery({
         queryKey: queryKeys.recentMatches,
@@ -275,8 +259,6 @@ export function useShippingVersion() {
 
     return existing;
 }
-
-// ---- Download states ----
 
 export function useDownloadState(matchId: string): DownloadStateDTO | undefined {
     const downloadStates = useAppStore((s) => s.downloadStates);
@@ -348,14 +330,6 @@ export function useCancelDownload() {
     });
 }
 
-// ---- Match stats ----
-
-/**
- * Returns match stats for a single match, lazily fetched from the REST endpoint.
- *
- * Pass `enabled = false` to defer fetching (e.g. for collapsed rows).
- * Returns `null` if the backend reports no stats yet (HTTP 404).
- */
 export function useMatchStats(matchId: string, enabled = true) {
     const wsData = useAppStore((s) => s.matchStatsCache?.[matchId]);
     const setMatchStat = useAppStore((s) => s.setMatchStat);
@@ -374,13 +348,11 @@ export function useMatchStats(matchId: string, enabled = true) {
                 throw e;
             }
         },
-        // Skip REST call when WS already delivered data.
         enabled: enabled && wsData === undefined,
         staleTime: Infinity,
         retry: false,
     });
 
-    // WS data always wins — short-circuit React Query entirely.
     if (wsData !== undefined) {
         return { data: wsData, isLoading: false, isError: false, isFetching: false } as const;
     }
@@ -399,8 +371,6 @@ export function useTriggerMatchStatsFetch() {
         },
     });
 }
-
-// ---- Map registry ----
 
 //TODO: This error handling is not good.
 export function useMapRegistry() {
@@ -536,8 +506,6 @@ export function useProductSession(productId: string): ProductSessionDTO | null {
     return Object.values(registry).find((s) => s.productId === productId) ?? null;
 }
 
-// ---- Injector ----
-
 export function useInjectStatus() {
     const existing = useAppStore((s) => s.currentInjectState);
     const setCurrentInjectState = useAppStore((s) => s.setCurrentInjectState);
@@ -571,8 +539,6 @@ export function useCancelInject() {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.injectStatus }),
     });
 }
-
-// ---- Configuration ----
 
 export function useEffectiveConfig() {
     return useQuery({
@@ -645,8 +611,6 @@ export function useMatchMetadata(matchId: string, enabled = true) {
     });
 }
 
-// ---- Game status ----
-
 /**
  * Current Valorant game-loop state (e.g. 'MENUS', 'REPLAY'). This is a raw
  * passthrough string sourced from Riot's own session payload — there is no
@@ -695,8 +659,6 @@ export function useSocialPresenceRegistry() {
 
     return registry;
 }
-
-// ---- Update check ----
 
 export function useUpdateStatus() {
     const existing = useAppStore((s) => s.updateStatus);

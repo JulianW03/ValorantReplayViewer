@@ -1,6 +1,6 @@
 import type React from 'react'
 import {
-    AlertDialogRoot,
+    AlertDialog,
     AlertDialogTrigger,
     AlertDialogContent,
     AlertDialogHeader,
@@ -13,7 +13,7 @@ import {
 
 interface ConfirmDialogProps {
     title: string
-    description: React.ReactNode
+    description?: React.ReactNode
     onConfirm: () => void
     confirmLabel?: string
     children: React.ReactNode
@@ -26,19 +26,22 @@ export function ConfirmDialog({
     confirmLabel = 'Confirm',
     children,
 }: ConfirmDialogProps) {
+    // Radix warns about a missing description unless aria-describedby is explicitly undefined.
+    const withoutDescription = description ? {} : { 'aria-describedby': undefined };
+
     return (
-        <AlertDialogRoot>
+        <AlertDialog>
             <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent {...withoutDescription}>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{title}</AlertDialogTitle>
-                    <AlertDialogDescription>{description}</AlertDialogDescription>
+                    {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
+                    <AlertDialogAction variant="destructive" onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
-        </AlertDialogRoot>
+        </AlertDialog>
     )
 }

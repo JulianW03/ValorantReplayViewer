@@ -1,6 +1,6 @@
 import { Loader2, Power } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useShutdown } from '@/lib/queries';
 
 interface ShutdownButtonProps {
@@ -12,7 +12,6 @@ export function ShutdownButton({ className }: ShutdownButtonProps) {
     return (
         <ConfirmDialog
             title="Shut down VRV?"
-            description="This will stop the VRV backend process. You will need to restart the application manually."
             confirmLabel="Shut down"
             onConfirm={() => shutdown()}
         >

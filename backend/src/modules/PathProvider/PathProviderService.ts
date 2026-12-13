@@ -17,11 +17,6 @@ export class PathProviderService {
         this.appBaseDir = path.join(localAppData, 'ValorantReplayViewer');
     }
 
-    /**
-     * Returns a path that is dependent on an env var prefix.
-     * @param envVar The environment Variable to be used as a prefix
-     * @param args The path parts to resolve
-     * */
     public getEnvVarDependentPath(
         envVar: ReadableEnvVar,
         ...args: string[]

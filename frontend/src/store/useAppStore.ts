@@ -79,11 +79,9 @@ interface AppState {
 
     setCurrentInjectState: (currentInjectState: InjectStatus) => void;
 
-    // downloadStates mutations
     setDownloadStates: (states: Record<string, DownloadStateDTO> | null) => void;
     setDownloadStat: (matchId: string, downloadState: DownloadStateDTO | null) => void;
 
-    // matchStatsCache mutations
     setMatchStatsCache: (cache: Record<string, MatchStatsResult> | null) => void;
     setMatchStat: (matchId: string, result: MatchStatsResult | null) => void;
 
@@ -107,9 +105,6 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => {
-    // ---------------------------------------------------------------------------
-    // Mutations
-    // ---------------------------------------------------------------------------
 
     const setWsConnected = (connected: boolean) => set({ wsConnected: connected });
     const setPlayerAlias = (alias: PlayerAliasDTO) => set({ playerAlias: alias });
@@ -118,12 +113,6 @@ export const useAppStore = create<AppState>((set) => {
     const setDownloadStates = (states: Record<string, DownloadStateDTO> | null) =>
         set({ downloadStates: states });
 
-    /**
-     * Upserts or removes a single match's download state.
-     * Passing `null` removes the entry from the map.
-     * If the map hasn't been hydrated yet (`null`), a deletion is a no-op and
-     * an upsert seeds the map with just this entry.
-     */
     const setDownloadStat = (matchId: string, downloadState: DownloadStateDTO | null) =>
         set((s) => {
             if (downloadState === null) {
@@ -139,10 +128,6 @@ export const useAppStore = create<AppState>((set) => {
     const setMatchStatsCache = (cache: Record<string, MatchStatsResult> | null) =>
         set({ matchStatsCache: cache });
 
-    /**
-     * Upserts or removes a single match's stats entry.
-     * Passing `null` removes the entry.
-     */
     const setMatchStat = (matchId: string, result: MatchStatsResult | null) =>
         set((s) => {
             if (result === null) {
@@ -185,10 +170,6 @@ export const useAppStore = create<AppState>((set) => {
     const setUpdateStatus = (status: UpdateStatus | null) =>
         set({ updateStatus: status });
 
-    /**
-     * Upserts or removes a single product's presence entry.
-     * Passing `null` removes the entry from the map.
-     */
     const setSocialPresence = (productId: SocialPresenceProductId, presence: ValorantPresenceDTO | null) =>
         set((s) => {
             if (presence === null) {
@@ -200,10 +181,6 @@ export const useAppStore = create<AppState>((set) => {
             }
             return { socialPresenceRegistry: { ...(s.socialPresenceRegistry ?? {}), [productId]: presence } };
         });
-
-    // ---------------------------------------------------------------------------
-    // WebSocket event router
-    // ---------------------------------------------------------------------------
 
     const handleWSEvent = (event: AnyBasicEvent) => {
         const handlers: Partial<Record<string, (event: AnyBasicEvent) => void>> = {
@@ -225,7 +202,6 @@ export const useAppStore = create<AppState>((set) => {
             ReplayManager: (event) => {
                 switch (event.type) {
                     case 'KeyValueUpdated': {
-                        // A single match's state changed.
                         const matchId = event.payload.key as string;
                         const dto = event.payload.value as DownloadStateDTO | null;
                         setDownloadStat(matchId, dto);
@@ -316,10 +292,6 @@ export const useAppStore = create<AppState>((set) => {
 
         handlers[event.source]?.(event);
     };
-
-    // ---------------------------------------------------------------------------
-    // Initial state
-    // ---------------------------------------------------------------------------
 
     return {
         wsConnected: false,
