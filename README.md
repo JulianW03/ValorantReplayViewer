@@ -1,8 +1,9 @@
 # Valorant Replay Viewer (VRV)
 
 Allows you to download, share, and watch replays as if they were your own in Valorant's replay system.
+May sometimes also allow slightly older replays to be played.
 
-> Currently in early development, expect bugs and missing features. The app is not yet feature complete and may be unstable.
+> Currently in early development, expect bugs and missing features.
 > Please report any issues you encounter and feel free to leave feedback or suggestions in the project's issue tracker.
 
 For technical help you can also join the [Discord](https://discord.com/invite/WgznctjTuj).
@@ -28,17 +29,23 @@ its use may violate Riot Games’ Terms of Service.
 **Use at your own risk**.
 
 ## Screenshots
-### Recent Matches
-<img width="1917" height="943" alt="grafik" src="https://github.com/user-attachments/assets/fdd76236-e99d-4056-bde0-d3779054a8e0" />
-
 ### Saved Replays
-<img width="1913" height="940" alt="grafik" src="https://github.com/user-attachments/assets/a39dd7a1-aade-4813-b84a-37bccc784a26" />
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/e1f665f9-2ddd-412c-a861-d4b534aea510" />
 
-### Replay Injection
-<img width="1913" height="944" alt="grafik" src="https://github.com/user-attachments/assets/09d264d9-d56c-49ef-b0df-45193f7419a6" />
+### Recent Matches
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/10adfc03-f538-4859-9839-4987ce7d2b5a" />
+
+## Automatic Archiving
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/e48d92e5-7692-4434-91fa-88f67cd18a4b" />
 
 ### Match Details
-<img width="1911" height="943" alt="grafik" src="https://github.com/user-attachments/assets/59f6f093-d035-4edd-be1b-0f9297baf895" />
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/60129f9f-7058-4d02-8804-f997ff1df4b2" />
+
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/fe7bfa8c-225d-461f-8159-2e0f9f2eac06" />
+
+### Replay Injection
+<img width="1920" height="1080" alt="grafik" src="https://github.com/user-attachments/assets/b1040611-086c-493e-b062-364017d689a5" />
+
 
 ## More Information
 <details>
